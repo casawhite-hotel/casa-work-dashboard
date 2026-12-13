@@ -529,7 +529,8 @@ const RENDER = {
       if (COURSE_MEDIA.mode === 'drive' && ep.id) {
         inner = `<iframe class="player" src="https://drive.google.com/file/d/${ep.id}/preview" allow="autoplay; fullscreen" title="${t(ep.title)}"></iframe>`;
       } else if (COURSE_MEDIA.mode === 'repo' && ep.file) {
-        inner = `<video class="player" controls preload="metadata" src="${COURSE_MEDIA.base}${folder}/${ep.file}"></video>`;
+        const poster = COURSE_MEDIA.base + 'posters/' + folder + '/' + String(ep.file).replace(/\.mp4$/, '.jpg');
+        inner = `<video class="player" controls preload="metadata" poster="${poster}" src="${COURSE_MEDIA.base}${folder}/${ep.file}"></video>`;
       } else {
         inner = slot(P('player waiting for the file','المشغّل مستنى الملف'));
       }
