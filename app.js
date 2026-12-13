@@ -262,7 +262,7 @@ async function sheetLoad(){
       const m = {};
       j.rows.forEach(x => { m[x.hotel] = [x.d30, x.d60, x.d90]; });
       sheet.rows = m; sheet.loaded = true;
-      if (document.body.dataset.page === 'market') render();
+      if (document.body.dataset.page === 'market' && !Object.keys(sheet.pending).length) render();
     }
   } catch (e) {}
 }
