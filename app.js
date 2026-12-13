@@ -245,7 +245,8 @@ const rateStore = {
 
 const RATES_API = 'https://script.google.com/macros/s/AKfycbxOpfwDTZwToA1WURBUJZju9akwqhZFQFtjFzTsCEM1SYbsostmsz2Haqy_YewpRady/exec';
 const RATES_TOKEN = '88b71597c8f321ada7b25d1fb3e0ba78';
-const sheet = { rows: {}, loaded: false, status: '', pending: {} };
+const sheet = { rows: {}, daily: {}, loaded: false, status: '', pending: {} };
+let targetTab = 'booking';
 const hotelKey = (h) => (h && h.n) ? h.n.en : '';
 function sheetValue(h, i){
   const k = hotelKey(h);
@@ -260,11 +261,20 @@ async function sheetLoad(){
   try {
     const r = await fetch(RATES_API + '?t=' + Date.now(), { cache: 'no-store' });
     const j = await r.json();
-    if (j && j.ok && j.rows) {
-      const m = {};
-      j.rows.forEach(x => { m[x.hotel] = [x.d30, x.d60, x.d90]; });
-      sheet.rows = m; sheet.loaded = true;
-      if (document.body.dataset.page === 'market' && !Object.keys(sheet.pending).length) render();
+    if (j && j.ok) {
+      if (j.rows) {
+        const m = {};
+        j.rows.forEach(x => { m[x.hotel] = [x.d30, x.d60, x.d90]; });
+        sheet.rows = m;
+      }
+      if (j.daily) {
+        const d = {};
+        j.daily.forEach(x => { d[isoDate(x.date)] = x; });
+        sheet.daily = d;
+      }
+      sheet.loaded = true;
+      const pg = document.body.dataset.page;
+      if ((pg === 'market' || pg === 'target') && !Object.keys(sheet.pending).length) render();
     }
   } catch (e) {}
 }
@@ -272,6 +282,37 @@ function setRateStatus(msg){
   sheet.status = msg;
   const el = document.getElementById('rstatus');
   if (el) el.textContent = msg;
+}
+function isoDate(v){
+  if (!v) return '';
+  const str = String(v);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const d = new Date(str);
+  if (isNaN(d.getTime())) return str;
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+async function saveDaily(date, cells){
+  if (!RATES_API) return;
+  setRateStatus(t(P('Saving to your sheet...', 'بيتحفظ فى الشيت...')));
+  try {
+    const r = await fetch(RATES_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: RATES_TOKEN, type: 'daily', date: date, cells: cells })
+    });
+    const j = await r.json();
+    if (j && j.ok) {
+      const row = sheet.daily[date] || { date: date };
+      Object.keys(cells).forEach(k => { row[k] = cells[k]; });
+      sheet.daily[date] = row;
+      const d = new Date();
+      setRateStatus(t(P('Saved to your Google Sheet at ', 'اتحفظ فى شيت جوجل الساعة ')) + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2));
+    } else {
+      setRateStatus(t(P('The sheet did not accept it. Kept in this browser.', 'الشيت مش قبلها. اتحفظت فى المتصفح.')));
+    }
+  } catch (e) {
+    setRateStatus(t(P('No answer from the sheet. Kept in this browser.', 'الشيت مردّش. اتحفظت فى المتصفح.')));
+  }
 }
 async function sheetSave(hotel, vals){
   if (!RATES_API) return;
@@ -583,21 +624,91 @@ const RENDER = {
        <footer>${t(DATA.closing)}</footer>`;
   },
   target(){
-    return header() + langSwitch() +
-      `<div class="label">${t(DATA.targetLabel)}</div><h2>${t(DATA.targetTitle)}</h2>
-       ${rowsFact(DATA.targetFacts)}
-       ${rowsVal(DATA.targetRows)}
-       <p class="caption">${t(DATA.targetCaption)}</p>
-       <h3>${t(DATA.calcLabel)}</h3>
-       <input type="text" id="booked" inputmode="numeric" value="">
-       <div class="bar"><i id="fill"></i></div>
-       <p class="pos" id="pos">${t(DATA.calcHint)}</p>
-       <div class="note"><b>${t(DATA.checkTitle)}</b>${t(DATA.checkBody)}</div>
-       <h3>${t(DATA.trackerTitle)}</h3>
-       <p>${t(DATA.trackerIntro)}</p>
-       ${rows(DATA.weeks)}
-       <footer>${t(DATA.closing)}</footer>`;
+    const TGT = 52;
+    const wdNames = lang === 'ar'
+      ? ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت']
+      : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const monNames = lang === 'ar'
+      ? ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر']
+      : ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const num = (v) => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? 0 : Number(v);
+    const chans = [
+      ['booking', 'Booking.com', 'Booking.com', 'bookingRN', 'bookingRev'],
+      ['expedia', 'Expedia', 'Expedia', 'expediaRN', 'expediaRev'],
+      ['others', P('Other channels','قنوات تانية'), 'Other channels', 'othersRN', 'othersRev']
+    ];
+    const cur = chans.filter(c => c[0] === targetTab)[0] || chans[0];
+    const weekStart = new Date(2026, 11, 13);
+    const dayList = [];
+    for (let i = 0; i < 7; i++) dayList.push(new Date(2026, 11, 13 + i));
+    const rowOf = (d) => sheet.daily[iso(d)] || {};
+    let rnTotal = 0, revTotal = 0, canRnTotal = 0, canRevTotal = 0;
+    const perChan = {};
+    chans.forEach(c => {
+      let rn = 0, rev = 0;
+      dayList.forEach(d => { const r = rowOf(d); rn += num(r[c[3]]); rev += num(r[c[4]]); });
+      perChan[c[0]] = { rn: rn, rev: rev };
+      rnTotal += rn; revTotal += rev;
+    });
+    dayList.forEach(d => { const r = rowOf(d); canRnTotal += num(r.cancelRN); canRevTotal += num(r.cancelRev); });
+    const netRn = rnTotal - canRnTotal;
+    const netRev = revTotal - canRevTotal;
+    const left = TGT - netRn;
+    const pct = Math.max(0, Math.min(100, Math.round(netRn / TGT * 100)));
+    const tabs = chans.map(c => `<button class="chip${c[0] === targetTab ? ' on' : ''}" type="button" data-tab="${c[0]}">${typeof c[1] === 'string' ? c[1] : t(c[1])}</button>`).join('');
+    const cellInput = (d, field, val) => `<td><input class="din" inputmode="numeric" data-d="${iso(d)}" data-f="${field}" value="${val === '' || val === null || val === undefined ? '' : val}"></td>`;
+    const logRows = dayList.map(d => {
+      const r = rowOf(d);
+      const today = iso(d) === '2026-12-13';
+      return `<tr${today ? ' class="todayrow"' : ''}>
+        <th><span class="ddate" dir="ltr">${d.getDate()} ${monNames[d.getMonth()]}</span><span class="dwd">${wdNames[d.getDay()]}</span></th>
+        ${cellInput(d, cur[3], r[cur[3]])}
+        ${cellInput(d, cur[4], r[cur[4]])}
+        ${cellInput(d, 'cancelRN', r.cancelRN)}
+        ${cellInput(d, 'cancelRev', r.cancelRev)}
+      </tr>`;
+    }).join('');
+    const weekLabel = t(P('Week of','أسبوع')) + ' ' + weekStart.getDate() + ' ' + monNames[weekStart.getMonth()];
+    return `<div class="pagehead"><span class="caps">${t(P('Target','التارجت'))}</span><h1>${t(P('The week against the target','الأسبوع مقابل التارجت'))}</h1></div>
+      <div class="card countdown">
+        <span class="caps">${t(P('This week, Sunday 13 to Saturday 19 December','الأسبوع ده، الأحد ١٣ للسبت ١٩ ديسمبر'))}</span>
+        <div class="bigline"><span class="bignum" dir="ltr">${netRn}</span><span class="bigof">${t(P('of','من'))} <span dir="ltr">${TGT}</span></span></div>
+        <div class="pbar"><i id="fill" style="width:${pct}%"></i></div>
+        <p class="pos" id="pos">${left > 0 ? (left + ' ' + t(P('still to go','فاضل'))) : (Math.abs(left) + ' ' + t(P('over the target','فوق التارجت')))}</p>
+        <p class="caption">${t(P('Net of cancellations. The 52 is the sample weekly target until you give me the real one.','بعد خصم الإلغاءات. الـ٥٢ تارجت أسبوعى للمثال لحد ما تبعتلى التارجت الحقيقى.'))}</p>
+      </div>
+      <div class="card">
+        <span class="caps">${t(P('By channel','بالقناة'))}</span>
+        <div class="chips">${tabs}</div>
+        <div class="krow"><span class="kname">${t(P('Room nights','ليالى الغرف'))}</span><span class="kval" dir="ltr">${perChan[cur[0]].rn}</span></div>
+        <div class="krow"><span class="kname">${t(P('Revenue','الإيرادات'))}</span><span class="kval" dir="ltr">${perChan[cur[0]].rev.toLocaleString()}</span></div>
+        <div class="krow"><span class="kname">${t(P('Cancelled room nights','ليالى ملغية'))}</span><span class="kval" dir="ltr">${canRnTotal}</span></div>
+        <div class="krow"><span class="kname">${t(P('Cancelled revenue','إيراد ملغى'))}</span><span class="kval" dir="ltr">${canRevTotal.toLocaleString()}</span></div>
+      </div>
+      <div class="card">
+        <span class="caps">${t(P('Revenue, all channels','الإيرادات، كل القنوات'))}</span>
+        <div class="krow"><span class="kname">${t(P('Gross revenue','إجمالى الإيرادات'))}</span><span class="kval" dir="ltr">${revTotal.toLocaleString()}</span></div>
+        <div class="krow"><span class="kname">${t(P('Cancelled','ملغى'))}</span><span class="kval" dir="ltr">${canRevTotal ? "-" + canRevTotal.toLocaleString() : "0"}</span></div>
+        <div class="krow"><span class="kname">${t(P('Net revenue','صافى الإيرادات'))}</span><span class="kval" dir="ltr">${netRev.toLocaleString()}</span></div>
+        ${chans.map(c => `<div class="krow"><span class="kname">${typeof c[1] === 'string' ? c[1] : t(c[1])}</span><span class="kval" dir="ltr">${perChan[c[0]].rev.toLocaleString()}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <span class="caps">${t(P('The daily log','السجل اليومى'))} \u00b7 ${weekLabel}</span>
+        <p class="caption">${t(P('One line a day for the channel above. Type the numbers and they go to your sheet.','سطر لكل يوم للقناة اللى فوق. اكتب الأرقام وتروح للشيت.'))}</p>
+        <table class="dlog"><thead><tr>
+          <th></th>
+          <th>${t(P('Room nights','ليالى'))}</th>
+          <th>${t(P('Revenue','إيراد'))}</th>
+          <th>${t(P('Cancelled RN','ملغى ليالى'))}</th>
+          <th>${t(P('Cancelled rev','ملغى إيراد'))}</th>
+        </tr></thead><tbody>${logRows}</tbody></table>
+        <p class="caption" id="rstatus">${sheet.status || ''}</p>
+      </div>
+      ${rowsFact(DATA.targetFacts)}
+      <footer>${t(DATA.closing)}</footer>`;
   },
+
   market(){
     const max = 200, barH = 160;
     let groups = '';
@@ -717,6 +828,18 @@ function wire(){
       if (li.closest('ul').getAttribute('data-group') === 'tasks') updateCount(all);
     });
   });
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    targetTab = b.getAttribute('data-tab');
+    render();
+  }));
+  document.querySelectorAll('input.din').forEach(el => {
+    el.addEventListener('change', () => {
+      const date = el.getAttribute('data-d');
+      const field = el.getAttribute('data-f');
+      const raw = (el.value || '').trim();
+      saveDaily(date, { [field]: raw === '' ? '' : Number(raw) });
+    });
+  });
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
     const n = Number(b.getAttribute('data-open'));
     openEp = (openEp === n ? null : n);
@@ -775,7 +898,7 @@ function render(){
     wireGate();
     return;
   }
-  if (p === 'market' && RATES_API && !sheet.loaded) sheetLoad();
+  if ((p === 'market' || p === 'target') && RATES_API && !sheet.loaded) sheetLoad();
   const out = '<button class="btn" id="signout" type="button">' + t(P('Sign out', 'خروج')) + '</button>';
   app.innerHTML = '<div class="app"><aside class="side"><div class="brand">Casa White <i>//</i> Casa Cook</div>'
     + navHtml(p) + '<div class="sidefoot">' + sideLang() + out + '</div></aside>'
