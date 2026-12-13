@@ -205,7 +205,7 @@ const DATA = {
                  'أسعار علنية بالدولار فى الليلة على ٣٠ و٦٠ و٩٠ يوم، من الأرخص للأغلى، من شيت ١٣ ديسمبر. ستة فنادق مفيش ليهم سعر علنى خالص؛ مكتوبين مش متشالين. TIME Marina روم فقط، فشرايطها موجودة بس مش داخلة فى الميديان.'),
   noRate: P('no public rate', 'مفيش سعر علنى'),
   ratesTitle: P('Fill in the rates here', 'املا الأسعار هنا'),
-  ratesNote: P('Type a rate and it is kept in this browser, the same way the ticks are. This does not write back to your Google Sheet: the workbook in Drive stays as it is, and another device sees its own numbers.', 'اكتب السعر وهيتحفظ فى المتصفح ده، زى التعلّم. ده مش بيكتب فى شيت جوجل: الملف فى الدرايف زى ما هو، والجهاز التانى بيشوف أرقامه هو.'),
+  ratesNote: P('Type a rate and it is saved into your Google Sheet, the "Casa White - dashboard rates" file in your Drive, and the bars above redraw from it. The sheet is the record now, so your phone and your laptop see the same numbers. If the sheet cannot be reached, the number is kept in this browser and the line under the table says so.', 'اكتب السعر وهيتحفظ فى شيت جوجل بتاعك، ملف "Casa White - dashboard rates" فى الدرايف، والشرايط فوق بتترسم منه. الشيت بقى هو السجل، فالموبايل واللابتوب بيشوفوا نفس الأرقام. لو الشيت مش متاح، الرقم بيتحفظ فى المتصفح والسطر تحت الجدول بيقول كده.'),
   hotelBars: [
     {n: P('Golden Lake Marina','جولدن ليك مارينا'), r:[71,71,71]},
     {n: P('TIME Marina North Coast','TIME Marina North Coast'), r:[92.5,92.5,130.5]},
@@ -240,6 +240,56 @@ const rateStore = {
   get(){ try { return JSON.parse(localStorage.getItem('cw-rates') || '{}'); } catch(e){ return {}; } },
   set(o){ try { localStorage.setItem('cw-rates', JSON.stringify(o)); } catch(e){} }
 };
+
+const RATES_API = 'https://script.google.com/macros/s/AKfycbxOpfwDTZwToA1WURBUJZju9akwqhZFQFtjFzTsCEM1SYbsostmsz2Haqy_YewpRady/exec';
+const RATES_TOKEN = '88b71597c8f321ada7b25d1fb3e0ba78';
+const sheet = { rows: {}, loaded: false, status: '' };
+const hotelKey = (h) => (h && h.n) ? h.n.en : '';
+function sheetValue(h, i){
+  const row = sheet.rows[hotelKey(h)];
+  if (row && row[i] !== null && row[i] !== undefined && row[i] !== '') return Number(row[i]);
+  return null;
+}
+async function sheetLoad(){
+  if (!RATES_API) return;
+  try {
+    const r = await fetch(RATES_API + '?t=' + Date.now(), { cache: 'no-store' });
+    const j = await r.json();
+    if (j && j.ok && j.rows) {
+      const m = {};
+      j.rows.forEach(x => { m[x.hotel] = [x.d30, x.d60, x.d90]; });
+      sheet.rows = m; sheet.loaded = true;
+      if (document.body.dataset.page === 'market') render();
+    }
+  } catch (e) {}
+}
+function setRateStatus(msg){
+  sheet.status = msg;
+  const el = document.getElementById('rstatus');
+  if (el) el.textContent = msg;
+}
+async function sheetSave(hotel, vals){
+  if (!RATES_API) return;
+  setRateStatus(t(P('Saving to your sheet...', 'بيتحفظ فى الشيت...')));
+  try {
+    const r = await fetch(RATES_API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: RATES_TOKEN, hotel: hotel, d30: vals[0], d60: vals[1], d90: vals[2] })
+    });
+    const j = await r.json();
+    if (j && j.ok) {
+      sheet.rows[hotel] = [vals[0], vals[1], vals[2]];
+      const d = new Date();
+      const hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+      setRateStatus(t(P('Saved to your Google Sheet at ', 'اتحفظ فى شيت جوجل الساعة ')) + hh + ':' + mm);
+    } else {
+      setRateStatus(t(P('The sheet did not accept it. Kept in this browser.', 'الشيت مش قبلها. اتحفظت فى المتصفح.')));
+    }
+  } catch (e) {
+    setRateStatus(t(P('No answer from the sheet. Kept in this browser.', 'الشيت مردّش. اتحفظت فى المتصفح.')));
+  }
+}
 
 const GATE = { user: 'mina', hash: '929a130a0ce845e474a39dac23de7ac717567ee8a246771f7997ba59f9328aa6' };
 function authed(){ try { return localStorage.getItem('cw-auth') === 'ok'; } catch(e){ return false; } }
@@ -408,14 +458,22 @@ const RENDER = {
     const maxPrice = 228;
     const wlab = lang === 'ar' ? ['٣٠ ي', '٦٠ ي', '٩٠ ي'] : ['30d', '60d', '90d'];
     const sv = rateStore.get();
+    const effOf = (h, idx) => [0,1,2].map(i => {
+      const fromSheet = sheetValue(h, i);
+      if (fromSheet !== null) return fromSheet;
+      const local = sv[idx + '-' + i];
+      if (local !== undefined && local !== '') return Number(local);
+      return (h.r && h.r[i] != null) ? h.r[i] : null;
+    });
     const hotels = DATA.hotelBars.map((h, idx) => {
       const lbl = `<div class="hlabel${h.us ? ' us' : ''}">${t(h.n)}</div>`;
-      if (!h.r) return `<div class="hrow">${lbl}<div class="hnone">${t(DATA.noRate)}</div></div>`;
-      const lines = h.r.map((v0, i) => { const v = (sv[idx + '-' + i] !== undefined && sv[idx + '-' + i] !== '') ? Number(sv[idx + '-' + i]) : v0; return `<div class="hline">
+      const eff = effOf(h, idx);
+      if (eff.every(v => v === null)) return `<div class="hrow">${lbl}<div class="hnone">${t(DATA.noRate)}</div></div>`;
+      const lines = eff.map((v, i) => `<div class="hline">
         <span class="hw" dir="ltr">${wlab[i]}</span>
         <div class="htrack"><i class="${h.us ? 'us' : ''}" style="width:${v ? (v / maxPrice) * 100 : 0}%"></i></div>
         <span class="hval" dir="ltr">${v ? v : '\u2014'}</span>
-      </div>`; }).join('');
+      </div>`).join('');
       return `<div class="hrow">${lbl}${lines}</div>`;
     }).join('');
 
@@ -434,11 +492,12 @@ const RENDER = {
        <p class="caption">${t(DATA.hotelsNote)}</p>
        <h3>${t(DATA.ratesTitle)}</h3>
        <table class="rtable"><thead><tr><th></th><th dir="ltr">30d</th><th dir="ltr">60d</th><th dir="ltr">90d</th></tr></thead><tbody>
-       ${DATA.hotelBars.map((h, idx) => `<tr><th>${t(h.n)}</th>` + [0,1,2].map(i => {
-         const v = (sv[idx + '-' + i] !== undefined) ? sv[idx + '-' + i] : (h.r && h.r[i] != null ? h.r[i] : '');
-         return `<td><input class="rate" inputmode="decimal" data-k="${idx}-${i}" value="${v}"></td>`;
+       ${DATA.hotelBars.map((h, idx) => `<tr><th>${t(h.n)}</th>` + effOf(h, idx).map((v, i) => {
+         const val = (v === null) ? '' : v;
+         return `<td><input class="rate" inputmode="decimal" data-h="${hotelKey(h)}" data-k="${idx}-${i}" value="${val}"></td>`;
        }).join('') + '</tr>').join('')}
        </tbody></table>
+       <p class="caption" id="rstatus">${sheet.status || ''}</p>
        <p class="caption">${t(DATA.ratesNote)}</p>
        <h3>${t(P('What changed this week','اللى اتغير الأسبوع ده'))}</h3>
        ${rows([DATA.compRows[0], DATA.compRows[1], DATA.compRows[4]])}
@@ -495,6 +554,15 @@ function wire(){
       const v = (el.value || '').trim();
       if (v === '') delete all[el.getAttribute('data-k')]; else all[el.getAttribute('data-k')] = v;
       rateStore.set(all);
+      const hotel = el.getAttribute('data-h');
+      const idx = Number(el.getAttribute('data-k').split('-')[0]);
+      const row = Array.from(document.querySelectorAll('input.rate[data-k^="' + idx + '-"]'));
+      const vals = [0,1,2].map(i => {
+        const box = row.find(x => x.getAttribute('data-k') === idx + '-' + i);
+        const raw = box ? (box.value || '').trim() : '';
+        return raw === '' ? '' : Number(raw);
+      });
+      if (hotel && RATES_API) sheetSave(hotel, vals);
       render();
     });
   });
@@ -526,6 +594,7 @@ function render(){
     wireGate();
     return;
   }
+  if (p === 'market' && RATES_API && !sheet.loaded) sheetLoad();
   const out = '<button class="btn" id="signout" type="button">' + t(P('Sign out', 'خروج')) + '</button>';
   app.innerHTML = '<div class="wrap"><div class="topbar">' + out + '</div>' + navHtml(p) + (RENDER[p] ? RENDER[p]() : RENDER.home()) + '</div>';
   wire();
