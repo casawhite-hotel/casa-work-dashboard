@@ -88,3 +88,9 @@ footer{margin-top:36px;color:var(--ink2);font-size:13px;line-height:20px}
 .gerr{color:#a33;font-size:13px;min-height:20px;margin:10px 0 0}
 .topbar{display:flex;justify-content:flex-end;margin:0 0 10px}
 .topbar .btn{font-size:12px;padding:6px 12px}
+.filelink{display:inline-block;margin-top:6px;font-size:12px;color:var(--ink2)}
+.rtable{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 0}
+.rtable thead th{color:var(--ink2);font-size:11px;font-weight:600;text-align:start;padding:0 4px 6px}
+.rtable tbody th{text-align:start;font-weight:600;font-size:12px;padding:6px 4px;border-top:1px solid var(--hairline)}
+.rtable td{padding:4px}
+.rtable input{width:100%;max-width:78px;font-family:inherit;font-size:13px;padding:7px 8px;border:1px solid #d8d5d6;border-radius:6px;color:var(--ink);background:#fff}
