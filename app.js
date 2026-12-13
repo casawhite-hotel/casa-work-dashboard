@@ -229,9 +229,11 @@ const DATA = {
 };
 
 let lang = 'en';
+let openEp = null;
 try { lang = localStorage.getItem('cw-lang') || 'en'; } catch(e){}
 try { const qp = new URLSearchParams(location.search).get('lang'); if (qp === 'ar' || qp === 'en') lang = qp; } catch(e){}
 const t = (pair) => pair ? (lang === 'ar' ? pair.ar : pair.en) : '';
+const te = (pair) => pair ? pair.en : '';
 const store = {
   get(){ try { return JSON.parse(localStorage.getItem('cw-ticks') || '{}'); } catch(e){ return {}; } },
   set(o){ try { localStorage.setItem('cw-ticks', JSON.stringify(o)); } catch(e){} }
@@ -339,18 +341,7 @@ function wireGate(){
 const COURSE_MEDIA = {
   mode: 'repo',
   base: 'media/',
-  ar: [
-    {n:1, file:'ep01.mp4', title:P('A day as E-Commerce Manager','يوم فى شغل مدير التجارة الإلكترونية')},
-    {n:2, file:'ep02.mp4', title:P('Conversion is not one number','الكونفرجن مش رقم واحد')},
-    {n:3, file:'ep03.mp4', title:P('One public rate','سعر علنى واحد')},
-    {n:4, file:'ep04.mp4', title:P('Your OTA page','صفحتك على الأوتا')},
-    {n:5, file:'ep05.mp4', title:P('Availability and restrictions','الإتاحة والشروط')},
-    {n:6, file:'ep06.mp4', title:P('Who to contract with','تتعاقد مع مين')},
-    {n:7, file:'ep07.mp4', title:P('Before you sign','قبل ما توقّع')},
-    {n:8, file:'ep08.mp4', title:P('Bed banks','البد بانكس')},
-    {n:9, file:'ep09.mp4', title:P('The true cost of a channel','التكلفة الحقيقية للقناة')},
-    {n:10, file:'ep10.mp4', title:P('A five-number weekly report','تقرير أسبوعى بخمس أرقام')}
-  ],
+  ar: [],
   en: [
     {n:1, file:'ep01.mp4', title:P('A day as E-Commerce Manager','يوم فى شغل مدير التجارة الإلكترونية')},
     {n:2, file:'ep02.mp4', title:P('Conversion is not one number','الكونفرجن مش رقم واحد')},
@@ -364,10 +355,7 @@ const COURSE_MEDIA = {
     {n:10, file:'ep10.mp4', title:P('A five-number weekly report','تقرير أسبوعى بخمس أرقام')}
   ],
   docs: [
-    {title:P('Course PDF, Arabic, 74 pages','PDF الكورس، عربى، ٧٤ صفحة'), href:'media/docs/course-ar.pdf', meta:'PDF \u00b7 5.8 MB'},
-    {title:P('Course PDF, English, 74 pages','PDF الكورس، إنجليزى، ٧٤ صفحة'), href:'media/docs/course-en.pdf', meta:'PDF \u00b7 7.2 MB'},
-    {title:P('Channel types','أنواع القنوات'), href:'media/docs/channel-types-ar.pdf', meta:'PDF \u00b7 207 KB'},
-    {title:P('Distribution guide','دليل التوزيع'), href:'media/docs/distribution-ar.pdf', meta:'PDF \u00b7 229 KB'}
+    {title:P('Course PDF, English, 74 pages','PDF الكورس، إنجليزى، ٧٤ صفحة'), href:'media/docs/course-en.pdf', meta:'PDF \u00b7 7.2 MB'}
   ],
   deckHref: 'media/docs/deck.pptx'
 };
@@ -525,17 +513,23 @@ const RENDER = {
   },
   course(){
     const players = (list, folder) => list.map(ep => {
-      let inner;
-      if (COURSE_MEDIA.mode === 'drive' && ep.id) {
-        inner = `<iframe class="player" src="https://drive.google.com/file/d/${ep.id}/preview" allow="autoplay; fullscreen" title="${t(ep.title)}"></iframe>`;
-      } else if (COURSE_MEDIA.mode === 'repo' && ep.file) {
-        const poster = COURSE_MEDIA.base + 'posters/' + folder + '/' + String(ep.file).replace(/\.mp4$/, '.jpg');
-        const shape = folder === 'ar' ? ' portrait' : '';
-        inner = `<video class="player${shape}" controls preload="metadata" poster="${poster}" src="${COURSE_MEDIA.base}${folder}/${ep.file}"></video>`;
-      } else {
-        inner = slot(P('player waiting for the file','المشغّل مستنى الملف'));
+      let inner = '';
+      if (openEp === ep.n) {
+        if (COURSE_MEDIA.mode === 'repo' && ep.file) {
+          const poster = COURSE_MEDIA.base + 'posters/' + folder + '/' + String(ep.file).replace(/\.mp4$/, '.jpg');
+          inner = `<video class="player" controls autoplay preload="metadata" poster="${poster}" src="${COURSE_MEDIA.base}${folder}/${ep.file}"></video>`;
+        } else if (COURSE_MEDIA.mode === 'drive' && ep.id) {
+          inner = `<iframe class="player" src="https://drive.google.com/file/d/${ep.id}/preview" allow="autoplay; fullscreen" title="${te(ep.title)}"></iframe>`;
+        } else {
+          inner = slot(P('player waiting for the file','المشغّل مستنى الملف'));
+        }
       }
-      return `<div class="episode"><div class="eph"><span class="epn" dir="ltr">${ep.n}</span><span class="ept">${t(ep.title)}</span></div>${inner}</div>`;
+      return `<div class="eprow${openEp === ep.n ? ' open' : ''}">
+        <button class="epbtn" type="button" data-open="${ep.n}" aria-expanded="${openEp === ep.n ? 'true' : 'false'}">
+          <span class="epn" dir="ltr">${ep.n}</span>
+          <span class="ept">${te(ep.title)}</span>
+          <span class="epchev">${openEp === ep.n ? '\u2212' : '+'}</span>
+        </button>${inner}</div>`;
     }).join('');
     const eps = [
       P('A day as E-Commerce Manager','يوم فى شغل مدير التجارة الإلكترونية'),
@@ -549,30 +543,29 @@ const RENDER = {
       P('The true cost of a channel','التكلفة الحقيقية للقناة'),
       P('A five-number weekly report','تقرير أسبوعى بخمس أرقام')
     ];
-    return `<div class="pagehead"><span class="caps">${t(P('Course','الكورس'))}</span><h1>${t(P('The E-Commerce Manager course','كورس مدير التجارة الإلكترونية'))}</h1>
-      <p class="fact">${t(P('Ten short episodes, a 74-slide deck and two Arabic explainers.','عشر حلقات قصيرة، ديك ٧٤ سلايد، وشرحتين بالعربى.'))}</p></div>
-      ${COURSE_MEDIA.ar.length ? `<div class="card"><span class="caps">${t(P('The ten episodes, Arabic','العشر حلقات، عربى'))}</span>${players(COURSE_MEDIA.ar, 'ar')}</div>` : ''}
-      ${COURSE_MEDIA.en.length ? `<div class="card"><span class="caps">${t(P('The same ten episodes, English','نفس العشر حلقات، إنجليزى'))}</span>${players(COURSE_MEDIA.en, 'en')}</div>` : ''}
-      ${(!COURSE_MEDIA.ar.length && !COURSE_MEDIA.en.length) ? `<div class="card"><span class="caps">${t(P('The ten episodes','العشر حلقات'))}</span>
-        <ol class="eps">${eps.map(e => `<li>${t(e)}</li>`).join('')}</ol>
-        <p class="caption">${t(P('The players go here once the files are hosted.','المشغلات بتتحط هنا أول ما الملفات تتستضاف.'))}</p>
+    return `<div class="pagehead"><span class="caps">${te(P('Course','الكورس'))}</span><h1>${te(P('The E-Commerce Manager course','كورس مدير التجارة الإلكترونية'))}</h1>
+      <p class="fact">${te(P('Ten short episodes, a 74-slide deck and the course PDF.','عشر حلقات قصيرة، ديك ٧٤ سلايد، و PDF الكورس.'))}</p></div>
+      ${COURSE_MEDIA.ar.length ? `<div class="card"><span class="caps">${te(P('The ten episodes, Arabic','العشر حلقات، عربى'))}</span>${players(COURSE_MEDIA.ar, 'ar')}</div>` : ''}
+      ${COURSE_MEDIA.en.length ? `<div class="card"><span class="caps">${te(P('The same ten episodes, English','نفس العشر حلقات، إنجليزى'))}</span>${players(COURSE_MEDIA.en, 'en')}</div>` : ''}
+      ${(!COURSE_MEDIA.ar.length && !COURSE_MEDIA.en.length) ? `<div class="card"><span class="caps">${te(P('The ten episodes','العشر حلقات'))}</span>
+        <ol class="eps">${eps.map(e => `<li>${te(e)}</li>`).join('')}</ol>
+        <p class="caption">${te(P('The players go here once the files are hosted.','المشغلات بتتحط هنا أول ما الملفات تتستضاف.'))}</p>
       </div>` : ''}
       <div class="cards two">
-        <div class="card"><span class="caps">${t(P('The deck','الديك'))}</span>
-          <p>${t(P('74 slides, editable PowerPoint, English, with a written summary under each lesson.','٧٤ سلايد، باور بوينت قابل للتعديل، إنجليزى، وتحت كل درس ملخص مكتوب.'))}</p>
+        <div class="card"><span class="caps">${te(P('The deck','الديك'))}</span>
+          <p>${te(P('74 slides, editable PowerPoint, English, with a written summary under each lesson.','٧٤ سلايد، باور بوينت قابل للتعديل، إنجليزى، وتحت كل درس ملخص مكتوب.'))}</p>
           ${COURSE_MEDIA.deckHref
-            ? `<div class="krow"><span class="kname"><a href="${COURSE_MEDIA.deckHref}" target="_blank" rel="noopener">${t(P('Download the deck','نزّل الديك'))}</a></span><span class="kval">PPTX</span></div>`
-            : slot(P('not linked yet: the file is not in your Drive','مش متوصّل: الملف مش فى الدرايف'))}
+            ? `<div class="krow"><span class="kname"><a href="${COURSE_MEDIA.deckHref}" target="_blank" rel="noopener">${te(P('Download the deck','نزّل الديك'))}</a></span><span class="kval">PPTX</span></div>`
+            : slote(P('not linked yet: the file is not in your Drive','مش متوصّل: الملف مش فى الدرايف'))}
         </div>
-        <div class="card"><span class="caps">${t(P('The documents','المستندات'))}</span>
-          <p>${t(P('Course PDF, 74 pages, English. Channel Types and Distribution PDFs, Arabic.','PDF الكورس ٧٤ صفحة إنجليزى. أنواع القنوات والتوزيع بالعربى.'))}</p>
+        <div class="card"><span class="caps">${te(P('The documents','المستندات'))}</span>
+          <p>${te(P('Course PDF, 74 pages, English.','PDF الكورس ٧٤ صفحة إنجليزى.'))}</p>
           ${COURSE_MEDIA.docs.length
-            ? COURSE_MEDIA.docs.map(d => `<div class="krow"><span class="kname"><a href="${d.href}" target="_blank" rel="noopener">${t(d.title)}</a></span><span class="kval">${d.meta || ''}</span></div>`).join('')
-            : slot(P('not linked yet: the files are not in your Drive','مش متوصّلين: الملفات مش فى الدرايف'))}
+            ? COURSE_MEDIA.docs.map(d => `<div class="krow"><span class="kname"><a href="${d.href}" target="_blank" rel="noopener">${te(d.title)}</a></span><span class="kval">${d.meta || ''}</span></div>`).join('')
+            : slote(P('not linked yet: the files are not in your Drive','مش متوصّلين: الملفات مش فى الدرايف'))}
         </div>
       </div>
-      <p class="caption">${t(P('To put the deck and the PDFs on this tab I need the files themselves, sent again or made again. The episodes are yours and stay private.','عشان أحط الديك والـPDF على التاب محتاج الملفات نفسها، تتبعت تانى أو تتعمل تانى. الحلقات بتاعتك وبتفضل خاصة.'))}</p>
-      <footer>${t(DATA.closing)}</footer>`;
+      <footer>${te(DATA.closing)}</footer>`;
   },
   tasks(){
     const all = store.get();
@@ -721,6 +714,13 @@ function wire(){
       if (li.closest('ul').getAttribute('data-group') === 'tasks') updateCount(all);
     });
   });
+  document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => {
+    const n = Number(b.getAttribute('data-open'));
+    openEp = (openEp === n ? null : n);
+    render();
+    const row = document.querySelector('.eprow.open');
+    if (row) row.scrollIntoView({ block: 'center' });
+  }));
   document.querySelectorAll('input.rate').forEach(el => {
     el.addEventListener('change', () => {
       const all = rateStore.get();
