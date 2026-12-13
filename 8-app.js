@@ -1,0 +1,375 @@
+const P = (en, ar) => ({en, ar});
+const DATA = {
+  title: 'Casa White // Casa Cook',
+  fact: P('Sunday 13 December 2026', 'الأحد ١٣ ديسمبر ٢٠٢٦'),
+  intro: P('The whole programme on one page: what is done, what is still open, what comes next, the weekly target, and the day.',
+           'البرنامج كله فى صفحة واحدة: اللى خلص، اللى لسه مفتوح، اللى جاى، تارجت الأسبوع، ويومك.'),
+
+  todayLabel: P('Today', 'النهاردة'),
+  todayDone: [
+    [P('The weekly comp set', 'الكمب سيت الأسبوعى'),
+     P('Sent this morning at 9:16: the workbook, a chart and a two-slide deck. We sit at 170, 162 and 162 USD, which is 8 percent above the market median at 30 days, 13 percent at 60 and level at 90. This is the weekly baseline for the daily refresh',
+       'اتبعت الصبح ٩:١٦: الشيت والشارت وديك من شريحتين. إحنا على ١٧٠ و١٦٢ و١٦٢ دولار، يعنى ٨ فى المية فوق ميديان السوق على ٣٠ يوم، و١٣ على ٦٠، ومتساويين على ٩٠. ده أساس الأسبوع للنسخة اليومية')],
+    [P('The course as a deck', 'الكورس كديك'),
+     P('Casa_White_Ecom_Course_EN as a PDF and as PowerPoint', 'Casa_White_Ecom_Course_EN PDF وباوربوينت')],
+  ],
+  todayOpen: [
+    [P('Nothing else is due today', 'مفيش حاجة تانية مستحقة النهاردة'),
+     P('The daily market and comp set refresh is not built yet. The weekly run is what we have',
+       'التحديث اليومى للسوق والكمب سيت لسه ما اتبناش. اللى عندنا هو الرن الأسبوعى')]
+  ],
+
+  tasksLabel: P('To do', 'المهام'),
+  tasksTitle: P('Your tasks', 'مهامك'),
+  tasksIntro: P('Tick a task when it is off your desk. The tick is saved in this browser, so it is still there tomorrow.',
+                'علّم على المهمة لما تخلصها. التاك بيتحفظ فى المتصفح ده، فبيفضل موجود بكرة.'),
+  tasks: [
+    ['t1', P('Set up the daily market and comp set refresh', 'ظبط التحديث اليومى للسوق والكمب سيت'),
+      P('The weekly run is delivered; a daily one is not built yet',
+        'الرن الأسبوعى بيتسلم؛ لكن اليومى لسه ما اتبناش')],
+    ['t2', P('Send the extranet report', 'ابعت تقرير الإكسترانت'),
+      P('Bookings by country and by month, from Booking and Agoda', 'الحجوزات بالسوق وبالشهر، من Booking وAgoda')],
+    ['t3', P('Get the meeting-room capacity and group rates', 'هات سعة القاعة وأسعار الجروبات'),
+      P('Then the first MICE call', 'وبعدها أول مكالمة MICE')],
+    ['t4', P('Approve the channel meetings', 'وافق على اجتماعات القنوات'),
+      P('Which companies, online or visits, and which days', 'أنهى شركات، أونلاين ولا زيارات، وأنهى أيام')],
+    ['t5', P('Start the corporate visits', 'ابدأ زيارات الشركات'),
+      P('Events, telecom and banks first, from the visit plan', 'الإيفنتس والتليكوم والبنوك الأول، من خطة الزيارات')],
+    ['t6', P('Check the channel manager', 'راجع الـchannel manager'),
+      P('Expedia city, the Hotels.com duplicate, the 16 live channels to confirm', 'مدينة Expedia، تكرار Hotels.com، والـ١٦ قناة اللى محتاجين تأكيد')],
+    ['t7', P('Decide on a booking engine', 'قرر البوكينج إنجن'),
+      P('Without it, metasearch and Google Hotel Ads cannot list us', 'من غيره، الميتاسيرش وGoogle Hotel Ads مش هيقدروا يعرضونا')],
+    ['t8', P('Chase the GIATA ID', 'تابع الـGIATA ID'),
+      P('Travelwise is waiting on it', 'Travelwise مستنيينه')],
+    ['t9', P('Give me the ADR and average stay', 'ابعتى الـADR ومتوسط الإقامة'),
+      P('Then the weekly bookings target becomes real', 'والتارجت الأسبوعى يبقى حقيقى')],
+    ['t10', P('Pick where the Egypt channels start', 'اختار نبدأ منين فى قنوات مصر'),
+      P('Hotel only, or chalets too', 'الفندق بس ولا الشاليهات كمان')]
+  ],
+  openOf: P('open of', 'مفتوحين من'),
+  allDone: P('All done', 'كله خلص'),
+
+  daysLabel: P('A tick for each day', 'تاك لكل يوم'),
+  daysIntro: P('This working week. Tick a day when its work is done.', 'أسبوع الشغل ده. علّم على اليوم لما شغله يخلص.'),
+  days: [
+    ['d1', P('Sun 13 Dec','الأحد ١٣ ديسمبر'), P('Target check; the comp set went out at 9:16 this morning','مراجعة التارجت؛ والكمب سيت اتبعت ٩:١٦ الصبح')],
+    ['d2', P('Mon 14 Dec','الاتنين ١٤ ديسمبر'), P('Visits, one area','زيارات، منطقة واحدة')],
+    ['d3', P('Tue 15 Dec','التلات ١٥ ديسمبر'), P('Visits, and channel follow-ups','زيارات، ومتابعة القنوات')],
+    ['d4', P('Wed 16 Dec','الأربع ١٦ ديسمبر'), P('Visits, one area','زيارات، منطقة واحدة')],
+    ['d5', P('Thu 17 Dec','الخميس ١٧ ديسمبر'), P('Visits, and the week in the trackers','زيارات، والأسبوع فى الشيتات')]
+  ],
+
+  targetLabel: P('Sample scenarios, not your approved target', 'سيناريوهات للمثال، مش تارجت معتمد'),
+  targetTitle: P('The weekly target', 'تارجت الأسبوع'),
+  targetFacts: [
+    [P('This week, sample','الأسبوع ده، للمثال'), P('52 bookings in a low-season week','٥٢ حجز فى أسبوع لو')],
+    [P('The year','السنة'), P('52.5M from OTAs, about 3,628 bookings over the eight months you named','٥٢.٥ مليون من الـOTAs، حوالى ٣٦٢٨ حجز على التمانية شهور اللى قلت عليهم')],
+    [P('My arithmetic','حسابى'), P('52.5M divided by 4,823 EGP a night, our public December rate, and by 3 nights a stay, then split by the season weights','٥٢.٥ مليون مقسومة على ٤٨٢٣ جنيه فى الليلة، سعرنا العلنى فى ديسمبر، وعلى ٣ ليالٍ للإقامة، وبعدين متقسمة بأوزان المواسم')],
+    [P('Currency','العملة'), P('I work in EGP','بشتغل بالجنيه')]
+  ],
+  targetRows: [
+    [P('Low weeks: April, May, October, November','أسابيع اللو: أبريل ومايو وأكتوبر ونوفمبر'), '52'],
+    [P('Mid weeks: June','أسابيع الميد: يونيو'), '105'],
+    [P('High weeks: July and September','أسابيع الهاى: يوليو وسبتمبر'), '157'],
+    [P('Peak weeks: August','أسابيع البيك: أغسطس'), '209']
+  ],
+  targetCaption: P('Sample scenarios, not your approved target and not actual bookings. They are 52.5M divided by 4,823 EGP a night, our public December rate, and by 3 nights a stay, split by the season weights. Real progress needs the actual bookings from your extranet.',
+                    'سيناريوهات للمثال، مش تارجت معتمد ولا حجوزات فعلية. هى ٥٢.٥ مليون مقسومة على ٤٨٢٣ جنيه فى الليلة، سعرنا العلنى فى ديسمبر، وعلى ٣ ليالى إقامة، متقسمة بأوزان المواسم. التقدم الحقيقى محتاج حجوزات الإكسترانت الفعلية.'),
+  calcLabel: P('Bookings so far this week','حجوزات الأسبوع لحد دلوقتى'),
+  calcHint: P('Type this week\u2019s bookings to see where you stand.','اكتب حجوزات الأسبوع عشان تشوف انت فين.'),
+  calcOf: P('of','من'),
+  calcPct: P('percent','فى المية'),
+  calcToGo: P('to go','فاضل'),
+  calcOver: P('over the target','زيادة عن التارجت'),
+  checkTitle: P('The check','المراجعة'),
+  checkBody: P('At the end of each week, the bookings count from the extranet against that week\u2019s number. The count is still waiting on you.',
+                'آخر كل أسبوع، عدد الحجوزات من الإكسترانت مقابل رقم الأسبوع. العدد لسه مستنى منك.'),
+
+  trackerLabel: P('Week by week','أسبوع بأسبوع'),
+  trackerTitle: P('The tracker','المتابعة'),
+  trackerIntro: P('The target beside each week, so you can see where you stand.', 'التارجت جنب كل أسبوع، عشان تشوف انت فين.'),
+  weeks: [
+    [P('Week of Sun 13 Dec','أسبوع الأحد ١٣ ديسمبر'), P('Sample target 52 bookings, a low-season week','تارجت للمثال ٥٢ حجز، أسبوع لو')],
+    [P('Week of Sun 20 Dec','أسبوع الأحد ٢٠ ديسمبر'), P('Sample target 52 bookings, a low-season week','تارجت للمثال ٥٢ حجز، أسبوع لو')],
+    [P('Week of Sun 27 Dec','أسبوع الأحد ٢٧ ديسمبر'), P('Sample target 52 bookings, a low-season week','تارجت للمثال ٥٢ حجز، أسبوع لو')],
+    [P('Week of Sun 3 Jan','أسبوع الأحد ٣ يناير'), P('Sample target 52 bookings, a low-season week','تارجت للمثال ٥٢ حجز، أسبوع لو')]
+  ],
+
+  doneLabel: P('All the work','الشغل كله'),
+  doneTitle: P('Done','خلص'),
+  done: [
+    [P('All online channels','كل القنوات الأونلاين'), P('62 channels in one master sheet, with a four-phase plan','٦٢ قناة فى شيت واحد، ومعاهم خطة على ٤ مراحل')],
+    [P('Where we are live','إحنا فين دلوقتى'), P('29 channels live, 16 need a channel-manager check, 4 absent: Kayak, Skyscanner, Priceline, Airbnb','٢٩ قناة شغالة، ١٦ محتاجة تأكيد من الـchannel manager، و٤ مش موجودين: Kayak وSkyscanner وPriceline وAirbnb')],
+    [P('Egypt channels','قنوات مصر'), P('33 channels operating in Egypt, each with its source link','٣٣ قناة شغالة فى مصر، كل واحدة بلينك المصدر')],
+    [P('Platform presence','وجودنا على المنصات'), P('Listed on 24 of the 41 platforms checked','موجودين على ٢٤ من ٤١ منصة اتفحصت')],
+    [P('Comp set, first run','الكمب سيت، أول مرة'), P('15 hotels around us at 30, 60 and 90 days, a chart page and a table page, sent 9 Dec. This run is the baseline for a daily refresh','١٥ فندق حوالينا على ٣٠ و٦٠ و٩٠ يوم، صفحة شارت وصفحة جدول، اتبعت ٩ ديسمبر. الرن ده هو الأساس لنسخة يومية')],
+    [P('Corporate targets','الشركات المستهدفة'), P('289 companies by sector: events 74, plus telecom, pharma and banks, with a documented coast history for 21','٢٨٩ شركة بالقطاع: إيفنتس ٧٤، ومعاهم تليكوم وفارما وبنوك، و٢١ منهم ليهم تاريخ موثّق على الساحل')],
+    [P('Visit plan','خطة الزيارات'), P('264 visits over 39 days, one area a day, up to 8 a day, starting 6 Dec','٢٦٤ زيارة على ٣٩ يوم، منطقة واحدة كل يوم، ٨ زيارات بحد أقصى، بداية من ٦ ديسمبر')],
+    [P('Corporate and MICE channels','قنوات الكوربوريت والـMICE'), P('29 channels ranked, with a call sheet: opener, three questions, the offer, the follow-up','٢٩ قناة مرتبة، ومعاها ورقة مكالمة: الافتتاحية، ٣ أسئلة، العرض، المتابعة')],
+    [P('Direct inquiry form','فورم الحجز المباشر'), P('Live on the website with promo codes CEO@2027 at 20%, TA@2027 at 10% and Early-bird at 20%','شغال على الويب سايت بكودات CEO@2027 بـ٢٠٪ وTA@2027 بـ١٠٪ وEarly-bird بـ٢٠٪')],
+    [P('The website','الويب سايت'), P('An installable web app with rooms, dining, leisure, location and contact, and the inquiry form that opens WhatsApp','ويب آب بتتثبت على الموبايل، فيها الأوض والديننج والأنشطة والموقع والتواصل، وفورم الاستفسار اللى بيفتح واتساب')],
+    [P('Casa White 2027 sales','مبيعات كازا وايت ٢٠٢٧'), P('Your 16-sheet sales strategy template, and the daily, weekly and monthly plan behind the OTA target','قالب استراتيجية المبيعات بتاعك ١٦ شيت، وخطة يومية وأسبوعية وشهرية ورا تارجت الـOTA')],
+    [P('Casa Cook 2027 strategy','استراتيجية كازا كوك ٢٠٢٧'), P('The same 16 sheets as your Casa White template, filled from the 2027 budget file','نفس الـ١٦ شيت بتوع قالب كازا وايت، متعبّية من ملف ميزانية ٢٠٢٧')],
+    [P('GTM, 8 to 9 January','GTM، ٨ و٩ يناير'), P('A free Travel Trade Pass confirmed in your name, Hilton Grand Nile','تذكرة Trade Pass مجانية مؤكدة باسمك، هيلتون جراند نايل')]
+  ],
+
+  progressLabel: P('Still open','لسه مفتوح'),
+  progressTitle: P('In progress','شغال دلوقتى'),
+  progress: [
+    [P('Source markets','أسواق المصدر'), P('Ten markets ranked on public Egypt and Red Sea 2025 data, kept as a market study. The real ranking needs our own bookings by country','١٠ أسواق مرتبة على بيانات علنية لمصر والبحر الأحمر ٢٠٢٥، كدراسة سوق. الترتيب الحقيقى محتاج حجوزاتنا بالسوق')],
+    [P('Channel-manager check','مراجعة الـchannel manager'), P('16 live channels need confirming there. Expedia still lists us under Alexandria and Hotels.com carries a duplicate listing','١٦ قناة شغالة محتاجة تأكيد هناك. Expedia لسه كاتبانا تحت اسكندرية، وHotels.com عنده تكرار للفندق')],
+    [P('Rate comparison','مقارنة الأسعار'), P('Booking about 91 USD and Expedia about 283 USD for the same night. Not a real gap until the room, plan, cancellation and tax match, so check the channel manager before changing any rate','Booking حوالى ٩١ دولار وExpedia حوالى ٢٨٣ دولار لنفس الليلة. مش فرق حقيقى لحد ما الأوضة والخطة والإلغاء والضريبة يتطابقوا، فشوف الـchannel manager قبل ما تغيّر أى سعر')]
+  ],
+
+  gapsTitle: P('Not started','ما بدأش'),
+  gaps: [
+    [P('No company has been contacted','مفيش شركة اتكلمت'), P('All 289 corporate targets are untouched. The visit plan exists, the visits have not happened','الـ٢٨٩ شركة كلهم زى ما هما. خطة الزيارات موجودة، والزيارات لسه ما حصلتش')],
+    [P('No first MICE call yet','مفيش أول مكالمة MICE'), P('The call sheet and the opener are ready; nobody has been called','ورقة المكالمة والافتتاحية جاهزين؛ محدش اتكلم')],
+    [P('The daily refresh is not built','التحديث اليومى ما اتبناش'), P('The weekly comp set is delivered; a daily market and comp set run is not','الكمب سيت الأسبوعى بيتسلم؛ لكن مفيش رن يومى للسوق والكمب سيت')],
+    [P('No booking engine','مفيش بوكينج إنجن'), P('Inquiries go to WhatsApp, so metasearch and Google Hotel Ads cannot list us','الاستفسارات بتروح واتساب، فالميتاسيرش وGoogle Hotel Ads مش هيقدروا يعرضونا')],
+    [P('Absent from four platforms','مش موجودين على ٤ منصات'), P('Kayak, Skyscanner, Priceline and Airbnb','Kayak وSkyscanner وPriceline وAirbnb')],
+    [P('289 companies, not 500','٢٨٩ شركة، مش ٥٠٠'), P('You asked for 500. Sourced data reached 289','انت طلبت ٥٠٠. البيانات الموثقة وصلت ٢٨٩')],
+    [P('No actuals for the target','مفيش أرقام فعلية للتارجت'), P('The weekly check needs the extranet numbers','المراجعة الأسبوعية محتاجة أرقام الإكسترانت')]
+  ],
+
+  weekLabel: P('The week','الأسبوع'),
+  weekTitle: P('The schedule','السكادول'),
+  anchors: [
+    [P('Sunday morning','صبح الأحد'), P('The comp set, and the week\u2019s target check','الكمب سيت، ومراجعة تارجت الأسبوع')],
+    [P('Sunday to Thursday','من الأحد للخميس'), P('Corporate visits, one area a day, up to 8','زيارات الشركات، منطقة واحدة كل يوم، ٨ بحد أقصى')],
+    [P('Thursday','الخميس'), P('Close the week in the channel and visit trackers','اقفل الأسبوع فى شيتات القنوات والزيارات')],
+    [P('Friday and Saturday','الجمعة والسبت'), P('Weekend','ويك إند')]
+  ],
+  dates: [
+    [P('8 and 9 January 2027','٨ و٩ يناير ٢٠٢٧'), P('GTM Global Tourism Market, Hilton Grand Nile. You are registered','GTM، هيلتون جراند نايل. انت مسجل')],
+    [P('12 January 2027','١٢ يناير ٢٠٢٧'), P('HSMAI POWER-UP, if you decide to go','HSMAI POWER-UP، لو قررت تروح')]
+  ],
+  slotsTitle: P('My suggested day','اليوم المقترح'),
+  slotsNote: P('This is my guess at a day that fits the work. Tell me your real hours and I fix it.','ده تخمينى ليوم يمشى مع الشغل. قولى مواعيدك الحقيقية وأنا أظبطه.'),
+  slots: [
+    [P('9:00','٩ الصبح'), P('Extranet and bookings check','الإكسترانت والحجوزات')],
+    [P('10:00','١٠ الصبح'), P('Channels and partner follow-ups','متابعة القنوات والشركاء')],
+    [P('12:00','١٢ الضهر'), P('Content: episodes, deck, website','كونتنت: حلقات، ديك، ويب سايت')],
+    [P('15:00','٣ العصر'), P('Visits or calls','زيارات أو مكالمات')],
+    [P('18:00','٦ المغرب'), P('Update this page','حدّث الصفحة دى')]
+  ],
+
+  filesLabel: P('Your files','ملفاتك'),
+  filesTitle: P('The sheets','الشيتات'),
+  files: [
+    [P('All online channels, 62','كل القنوات الأونلاين، ٦٢'), 'https://docs.google.com/spreadsheets/d/1u3vP7jJolKDjZver2wqPzEReZood-TQC/edit?usp=drivesdk'],
+    [P('Channels live now, 29','القنوات الشغالة دلوقتى، ٢٩'), 'https://docs.google.com/spreadsheets/d/1cf9_Kc22lez_T5RYOLUNeYvc_WyU8MmE/edit?usp=drivesdk'],
+    [P('Egypt channels, 33','قنوات مصر، ٣٣'), 'https://docs.google.com/spreadsheets/d/1_pQIpUO1izqYvz8ZhMdC9sZJER_QrNwp/edit?usp=drivesdk'],
+    [P('Platform presence','وجودنا على المنصات'), 'https://docs.google.com/spreadsheets/d/1gjZrjw5p9LlVazNgds1IYDaR1bibRkn2/edit?usp=drivesdk'],
+    [P('Comp set, 9 Dec','الكمب سيت، ٩ ديسمبر'), 'https://docs.google.com/spreadsheets/d/1cT3rAVzODMnJB-amCabi2JutiauJ4tNM/edit?usp=drivesdk'],
+    [P('Corporate targets, 289','الشركات المستهدفة، ٢٨٩'), 'https://docs.google.com/spreadsheets/d/1aqNd_Ci0LjY9aqy7K1AhXAe8HwTTdQ76/edit?usp=drivesdk'],
+    [P('Corporate and MICE channels, 29','قنوات الكوربوريت والـMICE، ٢٩'), 'https://docs.google.com/spreadsheets/d/150XvQ0-cNeQxnqCP0VsC3zKQ-iXrOi10/edit?usp=drivesdk'],
+    [P('MICE call sheet','ورقة مكالمة الـMICE'), 'https://docs.google.com/spreadsheets/d/1673m46fPPvgubKpvLqMuZVthwEDZ0Qdr/edit?usp=drivesdk'],
+    [P('Casa Cook 2027 strategy','استراتيجية كازا كوك ٢٠٢٧'), 'https://docs.google.com/spreadsheets/d/1RRPfOG-bRGr8aNbObMl_-Gh8Ez6j6MSd/edit?usp=drivesdk'],
+    [P('The hotel website','ويب سايت الفندق'), 'https://casawhite-hotel.github.io/']
+  ],
+  filesNote: P('The sheets open in your own Drive, so you need to be signed in as yourself.','الشيتات بتفتح فى الدرايف بتاعك، فمحتاج تكون داخل بحسابك.'),
+  marketLabel: P('Market', 'السوق'),
+  marketTitle: P('Market and comp set', 'السوق والكمب سيت'),
+  marketIntro: P('Where we sit against the hotels around us, and what the market study can say today.',
+                  'إحنا فين مقابل الفنادق اللى حوالينا، ودراسة السوق بتقول ايه النهاردة.'),
+  compRows: [
+    [P('The weekly run', 'الرن الأسبوعى'), P('Delivered this morning at 9:16: the workbook, a chart and a two-slide deck', 'اتبعت الصبح ٩:١٦: الشيت والشارت وديك من شريحتين')],
+    [P('Hotels in the set', 'الفنادق فى الكمب سيت'), P('15 around us, 8 of them with a public rate', '١٥ حوالينا، ٨ منهم ليهم سعر علنى')],
+    [P('Our rate', 'سعرنا'), P('170, 162 and 162 USD at 30, 60 and 90 days', '١٧٠ و١٦٢ و١٦٢ دولار على ٣٠ و٦٠ و٩٠ يوم')],
+    [P('Our position', 'موقعنا'), P('8 percent above the market median at 30 days, 13 at 60, level at 90', '٨ فى المية فوق ميديان السوق على ٣٠ يوم، و١٣ على ٦٠، ومتساويين على ٩٠')],
+    [P('New this week', 'الجديد الأسبوع ده'), P('TIME Marina North Coast now on Booking at 92.5 USD, 1 km away; Aura at 90 days fell to 102', 'TIME Marina North Coast بقى على Booking بـ٩٢.٥ دولار، على بعد ١ كم؛ وAura على ٩٠ يوم نزل لـ١٠٢')]
+  ],
+  studyTitle: P('The market study', 'دراسة السوق'),
+  studyRows: [
+    [P('Source markets', 'أسواق المصدر'), P('Ten markets ranked on public Egypt and Red Sea 2025 data', '١٠ أسواق مرتبة على بيانات علنية لمصر والبحر الأحمر ٢٠٢٥')],
+    [P('What is missing', 'الناقص'), P('Our own bookings by country, from the extranet. Without it the ranking stays my estimate', 'حجوزاتنا بالسوق، من الإكسترانت. من غيره الترتيب يفضل تقديرى')],
+    [P('The daily refresh', 'التحديث اليومى'), P('Not built yet. The weekly run is what we have', 'ما اتبناش لسه. اللى عندنا هو الرن الأسبوعى')]
+  ],
+  marketNote: P('The comp set reads public rates only. Other platforms often show prices before tax and without the room basis, so they stay out of the median.',
+                 'الكمب سيت بيقرا الأسعار العلنية بس. المنصات التانية غالباً بتعرض السعر قبل الضريبة ومن غير أساس الأوضة، فبتفضل برة الميديان.'),
+
+  closing: P('Updated Sunday 13 December 2026, 13:00 Cairo time.','محدّثة الأحد ١٣ ديسمبر ٢٠٢٦، ١:٠٠ بتوقيت القاهرة.'),
+  langLabel: P('Language','اللغة')
+};
+
+let lang = 'en';
+try { lang = localStorage.getItem('cw-lang') || 'en'; } catch(e){}
+try { const qp = new URLSearchParams(location.search).get('lang'); if (qp === 'ar' || qp === 'en') lang = qp; } catch(e){}
+const t = (pair) => pair ? (lang === 'ar' ? pair.ar : pair.en) : '';
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem('cw-ticks') || '{}'); } catch(e){ return {}; } },
+  set(o){ try { localStorage.setItem('cw-ticks', JSON.stringify(o)); } catch(e){} }
+};
+
+const PAGES = [
+  ['home','index.html',P('Home','الرئيسية')],
+  ['tasks','tasks.html',P('Tasks','المهام')],
+  ['target','target.html',P('Target','التارجت')],
+  ['market','market.html',P('Market and comp set','السوق والكمب سيت')],
+  ['schedule','schedule.html',P('Schedule','السكادول')],
+  ['files','files.html',P('Files','الملفات')]
+];
+
+function navHtml(active){
+  return '<nav class="top" aria-label="Pages">' + PAGES.map(([id, href, label]) =>
+    `<a href="${href}"${id === active ? ' aria-current="page"' : ''}>${t(label)}</a>`).join('') + '</nav>';
+}
+function rows(items){
+  return items.map(([n, d]) => `<div class="row"><div><span class="n">${t(n)}</span><span class="d">${t(d)}</span></div></div>`).join('');
+}
+function rowsVal(items){
+  return items.map(([n, v]) => `<div class="row"><div><span class="n">${t(n)}</span></div><div class="v">${typeof v === 'string' ? v : t(v)}</div></div>`).join('');
+}
+function rowsFact(items){
+  return items.map(([n, v]) => `<div class="row"><div><span class="n">${t(n)}</span></div><div class="v fv">${typeof v === 'string' ? v : t(v)}</div></div>`).join('');
+}
+function tickList(id, items){
+  const ticks = store.get();
+  return `<ul class="list" data-group="${id}">` + items.map(([key, n, d]) => {
+    const done = !!ticks[key];
+    return `<li class="${done ? 'done' : ''}" data-key="${key}">
+      <button class="check" type="button" role="checkbox" aria-checked="${done}" aria-label="${t(n)}">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
+      <div><span class="n">${t(n)}</span><span class="d">${t(d)}</span></div>
+    </li>`;
+  }).join('') + '</ul>';
+}
+function openCount(all){ return DATA.tasks.filter(([k]) => !all[k]).length; }
+function countLine(all){
+  const total = DATA.tasks.length, open = openCount(all);
+  return open === 0 ? t(DATA.allDone) : open + ' ' + t(DATA.openOf) + ' ' + total;
+}
+function header(){
+  return `<h1>${DATA.title}</h1><p class="fact">${t(DATA.fact)}</p>`;
+}
+function langSwitch(){
+  return `<div class="lang"><span>${t(DATA.langLabel)}</span>
+    <button class="btn ${lang==='en'?'sel':''}" data-lang="en" type="button">English</button>
+    <button class="btn ${lang==='ar'?'sel':''}" data-lang="ar" type="button">العربية</button></div>`;
+}
+
+const RENDER = {
+  home(){
+    const all = store.get();
+    const daysDone = DATA.days.filter(([k]) => all[k]).length;
+    return header() + langSwitch() +
+      `<p class="intro">${t(DATA.intro)}</p>
+       <h2>${t(DATA.todayLabel)}</h2>
+       ${rows(DATA.todayDone)}
+       ${DATA.todayOpen.map(([n,d]) => `<div class="note"><b>${t(n)}</b>${t(d)}</div>`).join('')}
+       <h3>${t(P('Where things stand','الوضع دلوقتى'))}</h3>
+       ${rowsVal([
+         [P('Open tasks','مهام مفتوحة'), countLine(all)],
+         [P('Days ticked','أيام متعلّمة'), lang === 'ar' ? (daysDone + ' من ' + DATA.days.length) : (daysDone + ' / ' + DATA.days.length)],
+         [P('This week\u2019s sample target','تارجت الأسبوع للمثال'), '52']
+       ])}
+       <p class="caption">${t(P('The sample target is an illustration, not your approved target. Real progress needs the actual bookings from your extranet.','تارجت المثال توضيحى، مش تارجتك المعتمد. التقدم الحقيقى محتاج حجوزات الإكسترانت الفعلية.'))}</p>
+       <footer>${t(DATA.closing)}</footer>`;
+  },
+  tasks(){
+    const all = store.get();
+    return header() + langSwitch() +
+      `<h2>${t(DATA.tasksTitle)}</h2>
+       <p class="count" id="count">${countLine(all)}</p>
+       <p>${t(DATA.tasksIntro)}</p>
+       ${tickList('tasks', DATA.tasks)}
+       <h2>${t(DATA.daysLabel)}</h2>
+       <p>${t(DATA.daysIntro)}</p>
+       ${tickList('days', DATA.days)}
+       <footer>${t(DATA.closing)}</footer>`;
+  },
+  target(){
+    return header() + langSwitch() +
+      `<div class="label">${t(DATA.targetLabel)}</div><h2>${t(DATA.targetTitle)}</h2>
+       ${rowsFact(DATA.targetFacts)}
+       ${rowsVal(DATA.targetRows)}
+       <p class="caption">${t(DATA.targetCaption)}</p>
+       <h3>${t(DATA.calcLabel)}</h3>
+       <input type="text" id="booked" inputmode="numeric" value="">
+       <div class="bar"><i id="fill"></i></div>
+       <p class="pos" id="pos">${t(DATA.calcHint)}</p>
+       <div class="note"><b>${t(DATA.checkTitle)}</b>${t(DATA.checkBody)}</div>
+       <h3>${t(DATA.trackerTitle)}</h3>
+       <p>${t(DATA.trackerIntro)}</p>
+       ${rows(DATA.weeks)}
+       <footer>${t(DATA.closing)}</footer>`;
+  },
+  market(){
+    return header() + langSwitch() +
+      `<p class="intro">${t(DATA.marketIntro)}</p>
+       <div class="label">${t(P('Every week','كل أسبوع'))}</div><h2>${t(DATA.marketTitle)}</h2>
+       ${rows(DATA.compRows)}
+       <p class="caption">${t(DATA.marketNote)}</p>
+       <h3>${t(DATA.studyTitle)}</h3>
+       ${rows(DATA.studyRows)}
+       <footer>${t(DATA.closing)}</footer>`;
+  },
+  schedule(){
+    return header() + langSwitch() +
+      `<h2>${t(DATA.weekTitle)}</h2>
+       ${rows(DATA.anchors)}
+       ${rows(DATA.dates)}
+       <div class="note"><b>${t(DATA.slotsTitle)}</b>${t(DATA.slotsNote)}</div>
+       ${rows(DATA.slots)}
+       <footer>${t(DATA.closing)}</footer>`;
+  },
+  files(){
+    return header() + langSwitch() +
+      `<h2>${t(DATA.filesTitle)}</h2>
+       <div class="files">${DATA.files.map(([n, href]) => `<p><a href="${href}" target="_blank" rel="noopener">${t(n)}</a></p>`).join('')}</div>
+       <p class="caption">${t(DATA.filesNote)}</p>
+       <footer>${t(DATA.closing)}</footer>`;
+  }
+};
+
+function updateCount(all){
+  const el = document.getElementById('count');
+  if (el) el.textContent = countLine(all);
+}
+
+function wire(){
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+    lang = b.getAttribute('data-lang');
+    try { localStorage.setItem('cw-lang', lang); } catch(e){}
+    render();
+  }));
+  document.querySelectorAll('ul.list li').forEach(li => {
+    li.querySelector('.check').addEventListener('click', () => {
+      const key = li.getAttribute('data-key');
+      const all = store.get();
+      if (all[key]) delete all[key]; else all[key] = true;
+      store.set(all);
+      const isDone = !!all[key];
+      li.classList.toggle('done', isDone);
+      li.querySelector('.check').setAttribute('aria-checked', isDone);
+      if (li.closest('ul').getAttribute('data-group') === 'tasks') updateCount(all);
+    });
+  });
+  const input = document.getElementById('booked');
+  if (input){
+    const update = () => {
+      const raw = (input.value || '').replace(/[^0-9]/g, '');
+      const n = parseInt(raw, 10), target = 52;
+      const pos = document.getElementById('pos'), fill = document.getElementById('fill');
+      if (!Number.isFinite(n)) { pos.textContent = t(DATA.calcHint); fill.style.width = '0%'; return; }
+      const pct = Math.round(n / target * 100), gap = target - n;
+      fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+      pos.textContent = n + ' ' + t(DATA.calcOf) + ' ' + target + ' \u00b7 ' + pct + ' ' + t(DATA.calcPct) + ' \u00b7 ' +
+        (gap > 0 ? gap + ' ' + t(DATA.calcToGo) : Math.abs(gap) + ' ' + t(DATA.calcOver));
+    };
+    input.addEventListener('input', update);
+    update();
+  }
+}
+
+function render(){
+  const p = document.body.dataset.page || 'home';
+  const rtl = lang === 'ar';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+  document.getElementById('app').innerHTML = '<div class="wrap">' + navHtml(p) + (RENDER[p] ? RENDER[p]() : RENDER.home()) + '</div>';
+  wire();
+}
+render();
