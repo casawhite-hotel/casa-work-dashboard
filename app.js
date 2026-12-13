@@ -189,6 +189,23 @@ const DATA = {
   marketNote: P('The comp set reads public rates only. Other platforms often show prices before tax and without the room basis, so they stay out of the median.',
                  'الكمب سيت بيقرا الأسعار العلنية بس. المنصات التانية غالباً بتعرض السعر قبل الضريبة ومن غير أساس الأوضة، فبتفضل برة الميديان.'),
 
+  chartTitle: P('Ours against the market', 'إحنا مقابل السوق'),
+  chartSub: P('US dollars a night, the same room basis, public rates', 'دولار فى الليلة، نفس أساس الأوضة، أسعار علنية'),
+  legendOurs: P('Ours', 'إحنا'),
+  legendMedian: P('Market median', 'ميديان السوق'),
+  windows: [P('30 days','٣٠ يوم'), P('60 days','٦٠ يوم'), P('90 days','٩٠ يوم')],
+  ours: [170, 162, 162],
+  median: [157, 143, 162],
+  positionTitle: P('Our position against the median', 'موقعنا مقابل الميديان'),
+  positionNote: P('Above the line means we are dearer than the middle of the market.', 'فوق الخط يعنى إحنا أغلى من نص السوق.'),
+  hotelsTitle: P('The hotels in the set', 'الفنادق فى الكمب سيت'),
+  hotelsNote: P('Fifteen hotels around us, eight with a public rate. The hotel-by-hotel bars need today\u2019s full price list from the workbook; two are on the page now.',
+                 '١٥ فندق حوالينا، ٨ منهم ليهم سعر علنى. شرايط الفنادق محتاجة قائمة الأسعار الكاملة من شيت النهاردة؛ اتنين على الصفحة دلوقتى.'),
+  hotelBars: [
+    [P('TIME Marina North Coast', 'TIME Marina North Coast'), 92.5],
+    [P('Aura, 90 days', 'Aura، ٩٠ يوم'), 102]
+  ],
+
   closing: P('Updated Sunday 13 December 2026, 13:00 Cairo time.','محدّثة الأحد ١٣ ديسمبر ٢٠٢٦، ١:٠٠ بتوقيت القاهرة.'),
   langLabel: P('Language','اللغة')
 };
@@ -297,10 +314,52 @@ const RENDER = {
        <footer>${t(DATA.closing)}</footer>`;
   },
   market(){
+    const max = 200, barH = 160;
+    let groups = '';
+    DATA.windows.forEach((w, i) => {
+      const ours = DATA.ours[i], med = DATA.median[i];
+      groups += `<div class="bargroup">
+        <div class="barpair">
+          <div class="barcol"><span class="bv" dir="ltr">${ours}</span><div class="bar ours" style="height:${(ours / max) * barH}px"></div></div>
+          <div class="barcol"><span class="bv" dir="ltr">${med}</span><div class="bar med" style="height:${(med / max) * barH}px"></div></div>
+        </div>
+        <div class="barlabel">${t(w)}</div>
+      </div>`;
+    });
+
+    let devs = '';
+    const anyDown = DATA.ours.some((o, i) => o < DATA.median[i]);
+    DATA.ours.forEach((o, i) => {
+      const pct = Math.round(((o - DATA.median[i]) / DATA.median[i]) * 100);
+      const h = Math.min(76, Math.abs(pct) * 5);
+      devs += `<div class="devcol">
+        <div class="devtop">${pct >= 0 ? `<div class="devbar" style="height:${h}px"><span dir="ltr">${pct > 0 ? '+' : ''}${pct}%</span></div>` : ''}</div>
+        <div class="devbottom">${pct < 0 ? `<div class="devbar down" style="height:${h}px"><span dir="ltr">${pct}%</span></div>` : ''}</div>
+        <div class="barlabel">${t(DATA.windows[i])}</div>
+      </div>`;
+    });
+
+    const maxPrice = Math.max.apply(null, DATA.hotelBars.map((h) => h[1]));
+    const hotels = DATA.hotelBars.map(([name, price]) => `<div class="hrow">
+      <div class="hlabel">${t(name)}</div>
+      <div class="hline"><div class="htrack"><i style="width:${(price / maxPrice) * 100}%"></i></div><span class="hval" dir="ltr">${price}</span></div>
+    </div>`).join('');
+
     return header() + langSwitch() +
       `<p class="intro">${t(DATA.marketIntro)}</p>
-       <div class="label">${t(P('Every week','كل أسبوع'))}</div><h2>${t(DATA.marketTitle)}</h2>
-       ${rows(DATA.compRows)}
+       <h2>${t(DATA.marketTitle)}</h2>
+       <h3>${t(DATA.chartTitle)}</h3>
+       <p class="caption">${t(DATA.chartSub)}</p>
+       <div class="bars" role="img" aria-label="${t(DATA.chartTitle)}">${groups}</div>
+       <div class="legend"><span><i style="background:var(--teal)"></i>${t(DATA.legendOurs)}</span><span><i style="background:#c9c6c7"></i>${t(DATA.legendMedian)}</span></div>
+       <h3>${t(DATA.positionTitle)}</h3>
+       <div class="dev${anyDown ? '' : ' posonly'}" role="img" aria-label="${t(DATA.positionTitle)}">${devs}</div>
+       <p class="caption">${t(DATA.positionNote)}</p>
+       <h3>${t(DATA.hotelsTitle)}</h3>
+       <div class="hotels">${hotels}</div>
+       <p class="caption">${t(DATA.hotelsNote)}</p>
+       <h3>${t(P('What changed this week','اللى اتغير الأسبوع ده'))}</h3>
+       ${rows([DATA.compRows[0], DATA.compRows[1], DATA.compRows[4]])}
        <p class="caption">${t(DATA.marketNote)}</p>
        <h3>${t(DATA.studyTitle)}</h3>
        ${rows(DATA.studyRows)}
