@@ -140,9 +140,10 @@ const DATA = {
     [P('Thursday','الخميس'), P('Close the week in the channel and visit trackers','اقفل الأسبوع فى شيتات القنوات والزيارات')],
     [P('Friday and Saturday','الجمعة والسبت'), P('Weekend','ويك إند')]
   ],
-  dates: [
-    [P('8 and 9 January 2027','٨ و٩ يناير ٢٠٢٧'), P('GTM Global Tourism Market, Hilton Grand Nile. You are registered','GTM، هيلتون جراند نايل. انت مسجل')],
-    [P('12 January 2027','١٢ يناير ٢٠٢٧'), P('HSMAI POWER-UP, declined on 7 December as too expensive. Not attending','HSMAI POWER-UP، اعتذرت عنه ٧ ديسمبر لأنه غالى. مش هتحضر')]
+  eventsTitle: P('Upcoming events','أحداث جاية'),
+  events: [
+    [P('8 and 9 January 2027','٨ و٩ يناير ٢٠٢٧'), P('GTM Global Tourism Market, Hilton Grand Nile. Registered on the free Travel Trade Pass','GTM، هيلتون جراند نايل. مسجل بتذكرة Trade Pass مجانية')],
+    [P('12 January 2027','١٢ يناير ٢٠٢٧'), P('HSMAI POWER-UP. Declined on 7 December as too expensive, not attending','HSMAI POWER-UP. اعتذرت عنه ٧ ديسمبر لأنه غالى، مش هحضر')]
   ],
   slotsTitle: P('My suggested day','اليوم المقترح'),
   slotsNote: P('This is my guess at a day that fits the work. Tell me your real hours and I fix it.','ده تخمينى ليوم يمشى مع الشغل. قولى مواعيدك الحقيقية وأنا أظبطه.'),
@@ -232,6 +233,46 @@ const store = {
   get(){ try { return JSON.parse(localStorage.getItem('cw-ticks') || '{}'); } catch(e){ return {}; } },
   set(o){ try { localStorage.setItem('cw-ticks', JSON.stringify(o)); } catch(e){} }
 };
+
+const GATE = { user: 'mina', hash: '929a130a0ce845e474a39dac23de7ac717567ee8a246771f7997ba59f9328aa6' };
+function authed(){ try { return localStorage.getItem('cw-auth') === 'ok'; } catch(e){ return false; } }
+async function sha256(s){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function gateView(){
+  return `<div class="gate">
+    <h1>${DATA.title}</h1>
+    <p class="fact">${t(DATA.fact)}</p>
+    <p class="caption">${t(P('This page is private. Sign in to open it.', 'الصفحة دى خاصة. سجّل الدخول تفتحها.'))}</p>
+    <form id="gateform" novalidate>
+      <label for="gu">${t(P('Username', 'اسم المستخدم'))}</label>
+      <input id="gu" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <label for="gp">${t(P('Password', 'كلمة السر'))}</label>
+      <input id="gp" name="password" type="password" autocomplete="current-password">
+      <button class="btn sel" type="submit">${t(P('Sign in', 'دخول'))}</button>
+      <p class="gerr" id="gerr" role="alert"></p>
+    </form>
+  </div>`;
+}
+function wireGate(){
+  const f = document.getElementById('gateform');
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const u = (document.getElementById('gu').value || '').trim().toLowerCase();
+    const p = document.getElementById('gp').value || '';
+    const err = document.getElementById('gerr');
+    let ok = false;
+    try { ok = (u === GATE.user) && ((await sha256(p)) === GATE.hash); } catch(e2){ ok = false; }
+    if (ok) {
+      try { localStorage.setItem('cw-auth', 'ok'); } catch(e3){}
+      render();
+    } else {
+      err.textContent = t(P('That username or password is not right.', 'الاسم أو كلمة السر مش صح.'));
+      document.getElementById('gp').value = '';
+    }
+  });
+}
 
 const PAGES = [
   ['home','index.html',P('Home','الرئيسية')],
@@ -390,7 +431,8 @@ const RENDER = {
     return header() + langSwitch() +
       `<h2>${t(DATA.weekTitle)}</h2>
        ${rows(DATA.anchors)}
-       ${rows(DATA.dates)}
+       <h3>${t(DATA.eventsTitle)}</h3>
+       ${rows(DATA.events)}
        <div class="note"><b>${t(DATA.slotsTitle)}</b>${t(DATA.slotsNote)}</div>
        ${rows(DATA.slots)}
        <footer>${t(DATA.closing)}</footer>`;
@@ -449,7 +491,16 @@ function render(){
   const rtl = lang === 'ar';
   document.documentElement.lang = lang;
   document.documentElement.dir = rtl ? 'rtl' : 'ltr';
-  document.getElementById('app').innerHTML = '<div class="wrap">' + navHtml(p) + (RENDER[p] ? RENDER[p]() : RENDER.home()) + '</div>';
+  const app = document.getElementById('app');
+  if (!authed()) {
+    app.innerHTML = '<div class="wrap">' + gateView() + '</div>';
+    wireGate();
+    return;
+  }
+  const out = '<button class="btn" id="signout" type="button">' + t(P('Sign out', 'خروج')) + '</button>';
+  app.innerHTML = '<div class="wrap"><div class="topbar">' + out + '</div>' + navHtml(p) + (RENDER[p] ? RENDER[p]() : RENDER.home()) + '</div>';
   wire();
+  const so = document.getElementById('signout');
+  if (so) so.addEventListener('click', () => { try { localStorage.removeItem('cw-auth'); } catch(e){} render(); });
 }
 render();
