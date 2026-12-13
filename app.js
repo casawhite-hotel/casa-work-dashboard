@@ -343,16 +343,16 @@ const COURSE_MEDIA = {
   base: 'media/',
   ar: [],
   en: [
-    {n:1, file:'ep01.mp4', title:P('A day as E-Commerce Manager','يوم فى شغل مدير التجارة الإلكترونية')},
-    {n:2, file:'ep02.mp4', title:P('Conversion is not one number','الكونفرجن مش رقم واحد')},
-    {n:3, file:'ep03.mp4', title:P('One public rate','سعر علنى واحد')},
-    {n:4, file:'ep04.mp4', title:P('Your OTA page','صفحتك على الأوتا')},
-    {n:5, file:'ep05.mp4', title:P('Availability and restrictions','الإتاحة والشروط')},
-    {n:6, file:'ep06.mp4', title:P('Who to contract with','تتعاقد مع مين')},
-    {n:7, file:'ep07.mp4', title:P('Before you sign','قبل ما توقّع')},
-    {n:8, file:'ep08.mp4', title:P('Bed banks','البد بانكس')},
-    {n:9, file:'ep09.mp4', title:P('The true cost of a channel','التكلفة الحقيقية للقناة')},
-    {n:10, file:'ep10.mp4', title:P('A five-number weekly report','تقرير أسبوعى بخمس أرقام')}
+    {n:1, file:'ep01.mp4', deck:'media/docs/ep/ep01.pptx', title:P('A day as E-Commerce Manager','يوم فى شغل مدير التجارة الإلكترونية')},
+    {n:2, file:'ep02.mp4', deck:'media/docs/ep/ep02.pptx', title:P('Conversion is not one number','الكونفرجن مش رقم واحد')},
+    {n:3, file:'ep03.mp4', deck:'media/docs/ep/ep03.pptx', title:P('One public rate','سعر علنى واحد')},
+    {n:4, file:'ep04.mp4', deck:'media/docs/ep/ep04.pptx', title:P('Your OTA page','صفحتك على الأوتا')},
+    {n:5, file:'ep05.mp4', deck:'media/docs/ep/ep05.pptx', title:P('Availability and restrictions','الإتاحة والشروط')},
+    {n:6, file:'ep06.mp4', deck:'media/docs/ep/ep06.pptx', title:P('Who to contract with','تتعاقد مع مين')},
+    {n:7, file:'ep07.mp4', deck:'media/docs/ep/ep07.pptx', title:P('Before you sign','قبل ما توقّع')},
+    {n:8, file:'ep08.mp4', deck:'media/docs/ep/ep08.pptx', title:P('Bed banks','البد بانكس')},
+    {n:9, file:'ep09.mp4', deck:'media/docs/ep/ep09.pptx', title:P('The true cost of a channel','التكلفة الحقيقية للقناة')},
+    {n:10, file:'ep10.mp4', deck:'media/docs/ep/ep10.pptx', title:P('A five-number weekly report','تقرير أسبوعى بخمس أرقام')}
   ],
   docs: [
     {title:P('Course PDF, English, 74 pages','PDF الكورس، إنجليزى، ٧٤ صفحة'), href:'media/docs/course-en.pdf', meta:'PDF \u00b7 7.2 MB'}
@@ -524,12 +524,15 @@ const RENDER = {
           inner = slot(P('player waiting for the file','المشغّل مستنى الملف'));
         }
       }
+      const deck = ep.deck ? `<a class="epdeck" href="${ep.deck}" download title="${te(P('This episode as PowerPoint','الحلقة دى باور بوينت'))}">PPTX</a>` : '';
       return `<div class="eprow${openEp === ep.n ? ' open' : ''}">
-        <button class="epbtn" type="button" data-open="${ep.n}" aria-expanded="${openEp === ep.n ? 'true' : 'false'}">
-          <span class="epn" dir="ltr">${ep.n}</span>
-          <span class="ept">${te(ep.title)}</span>
-          <span class="epchev">${openEp === ep.n ? '\u2212' : '+'}</span>
-        </button>${inner}</div>`;
+        <div class="ephead">
+          <button class="epbtn" type="button" data-open="${ep.n}" aria-expanded="${openEp === ep.n ? 'true' : 'false'}">
+            <span class="epn" dir="ltr">${ep.n}</span>
+            <span class="ept">${te(ep.title)}</span>
+            <span class="epchev">${openEp === ep.n ? '\u2212' : '+'}</span>
+          </button>${deck}
+        </div>${inner}</div>`;
     }).join('');
     const eps = [
       P('A day as E-Commerce Manager','يوم فى شغل مدير التجارة الإلكترونية'),

@@ -169,3 +169,7 @@ footer{margin-top:36px;color:var(--ink2);font-size:13px;line-height:20px}
 .epchev{margin-inline-start:auto;color:#73a89a;font-weight:600;font-size:15px;width:16px;text-align:center}
 .eprow.open{padding-bottom:14px}
 .eprow.open .epbtn{padding-bottom:10px}
+.ephead{display:flex;align-items:center;gap:8px}
+.ephead .epbtn{flex:1;min-width:0}
+.epdeck{flex:0 0 auto;font-size:10.5px;letter-spacing:.05em;color:#585254;text-decoration:none;border:1px solid #e0dcdd;border-radius:999px;padding:3px 8px}
+.epdeck:hover{color:#fff;background:#73a89a;border-color:#73a89a}
