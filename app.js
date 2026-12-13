@@ -624,7 +624,19 @@ const RENDER = {
        <footer>${t(DATA.closing)}</footer>`;
   },
   target(){
-    const TGT = 52;
+    const SEASON = { low: [4,5,10,11], mid: [6], high: [7,9], peak: [8] };
+    const TARGETS = { low: null, mid: null, high: null, peak: null };
+    const periodNames = {
+      low: P('low season','موسم منخفض'),
+      mid: P('mid season','موسم متوسط'),
+      high: P('high season','موسم عالى'),
+      peak: P('peak season','موسم الذروة')
+    };
+    const today = new Date();
+    const monthNow = today.getMonth() + 1;
+    let period = null;
+    Object.keys(SEASON).forEach(k => { if (SEASON[k].indexOf(monthNow) >= 0) period = k; });
+    const TGT = period ? TARGETS[period] : null;
     const wdNames = lang === 'ar'
       ? ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت']
       : ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -639,9 +651,9 @@ const RENDER = {
       ['others', P('Other channels','قنوات تانية'), 'Other channels', 'othersRN', 'othersRev']
     ];
     const cur = chans.filter(c => c[0] === targetTab)[0] || chans[0];
-    const weekStart = new Date(2026, 11, 13);
+    const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay());
     const dayList = [];
-    for (let i = 0; i < 7; i++) dayList.push(new Date(2026, 11, 13 + i));
+    for (let i = 0; i < 7; i++) dayList.push(new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i));
     const rowOf = (d) => sheet.daily[iso(d)] || {};
     let rnTotal = 0, revTotal = 0, canRnTotal = 0, canRevTotal = 0;
     const perChan = {};
@@ -654,14 +666,14 @@ const RENDER = {
     dayList.forEach(d => { const r = rowOf(d); canRnTotal += num(r.cancelRN); canRevTotal += num(r.cancelRev); });
     const netRn = rnTotal - canRnTotal;
     const netRev = revTotal - canRevTotal;
-    const left = TGT - netRn;
-    const pct = Math.max(0, Math.min(100, Math.round(netRn / TGT * 100)));
+    const left = TGT === null ? null : TGT - netRn;
+    const pct = TGT ? Math.max(0, Math.min(100, Math.round(netRn / TGT * 100))) : 0;
     const tabs = chans.map(c => `<button class="chip${c[0] === targetTab ? ' on' : ''}" type="button" data-tab="${c[0]}">${typeof c[1] === 'string' ? c[1] : t(c[1])}</button>`).join('');
     const cellInput = (d, field, val) => `<td><input class="din" inputmode="numeric" data-d="${iso(d)}" data-f="${field}" value="${val === '' || val === null || val === undefined ? '' : val}"></td>`;
     const logRows = dayList.map(d => {
       const r = rowOf(d);
-      const today = iso(d) === '2026-12-13';
-      return `<tr${today ? ' class="todayrow"' : ''}>
+      const isToday = iso(d) === iso(today);
+      return `<tr${isToday ? ' class="todayrow"' : ''}>
         <th><span class="ddate" dir="ltr">${d.getDate()} ${monNames[d.getMonth()]}</span><span class="dwd">${wdNames[d.getDay()]}</span></th>
         ${cellInput(d, cur[3], r[cur[3]])}
         ${cellInput(d, cur[4], r[cur[4]])}
@@ -672,11 +684,14 @@ const RENDER = {
     const weekLabel = t(P('Week of','أسبوع')) + ' ' + weekStart.getDate() + ' ' + monNames[weekStart.getMonth()];
     return `<div class="pagehead"><span class="caps">${t(P('Target','التارجت'))}</span><h1>${t(P('The week against the target','الأسبوع مقابل التارجت'))}</h1></div>
       <div class="card countdown">
-        <span class="caps">${t(P('This week, Sunday 13 to Saturday 19 December','الأسبوع ده، الأحد ١٣ للسبت ١٩ ديسمبر'))}</span>
-        <div class="bigline"><span class="bignum" dir="ltr">${netRn}</span><span class="bigof">${t(P('of','من'))} <span dir="ltr">${TGT}</span></span></div>
-        <div class="pbar"><i id="fill" style="width:${pct}%"></i></div>
-        <p class="pos" id="pos">${left > 0 ? (left + ' ' + t(P('still to go','فاضل'))) : (Math.abs(left) + ' ' + t(P('over the target','فوق التارجت')))}</p>
-        <p class="caption">${t(P('Net of cancellations. The 52 is the sample weekly target until you give me the real one.','بعد خصم الإلغاءات. الـ٥٢ تارجت أسبوعى للمثال لحد ما تبعتلى التارجت الحقيقى.'))}</p>
+        <span class="caps">${t(P('This week','الأسبوع ده'))}: ${dayList[0].getDate()} ${monNames[dayList[0].getMonth()]} \u2013 ${dayList[6].getDate()} ${monNames[dayList[6].getMonth()]}</span>
+        <div class="bigline"><span class="bignum" dir="ltr">${netRn}</span><span class="bigof">${TGT === null ? t(P('booked','محجوز')) : (t(P('of','من')) + ' <span dir="ltr">' + TGT + '</span>')}</span></div>
+        ${TGT === null ? '' : `<div class="pbar"><i id="fill" style="width:${pct}%"></i></div>`}
+        <p class="pos" id="pos">${TGT === null
+          ? (period ? (t(P('The','تارجت')) + ' ' + t(periodNames[period]) + ' ' + t(P('target is not set yet','لسه متحددش'))) : t(P('This month is not in the season calendar you gave me','الشهر ده مش فى كالندر المواسم اللى بعتّه')))
+          : (left > 0 ? (left + ' ' + t(P('still to go','فاضل'))) : (Math.abs(left) + ' ' + t(P('over the target','فوق التارجت'))))}</p>
+        <p class="caption">${t(P('Net of cancellations. The target follows your season calendar: low in April, May, October and November; mid in June; high in July and September; peak in August.','بعد خصم الإلغاءات. التارجت بيتبع كالندر المواسم: منخفض فى أبريل ومايو وأكتوبر ونوفمبر؛ متوسط فى يونيو؛ عالى فى يوليو وسبتمبر؛ ذروة فى أغسطس.'))}</p>
+        ${TGT === null ? `<p class="caption">${t(P('Send me the four bookings targets and the period this month belongs to, and the countdown starts working here.','ابعتلى الأربع تارجتات وفترة الشهر ده، والعداد يشتغل هنا.'))}</p>` : ''}
       </div>
       <div class="card">
         <span class="caps">${t(P('By channel','بالقناة'))}</span>
