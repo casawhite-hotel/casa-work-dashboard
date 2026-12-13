@@ -338,16 +338,27 @@ function wireGate(){
 
 const PAGES = [
   ['home','index.html',P('Home','الرئيسية')],
-  ['tasks','tasks.html',P('Tasks','المهام')],
+  ['tasks','tasks.html',P('Today tasks','مهام النهاردة')],
+  ['overview','index.html#overview',P('Overview','نظرة عامة')],
+  ['market','market.html',P('Comp set','الكمب سيت')],
+  ['course','index.html#course',P('Course','الكورس')],
   ['target','target.html',P('Target','التارجت')],
-  ['market','market.html',P('Market and comp set','السوق والكمب سيت')],
   ['schedule','schedule.html',P('Schedule','السكادول')],
   ['files','files.html',P('Files','الملفات')]
 ];
 
 function navHtml(active){
-  return '<nav class="top" aria-label="Pages">' + PAGES.map(([id, href, label]) =>
+  return '<nav class="sidenav" aria-label="Sections">' + PAGES.map(([id, href, label]) =>
     `<a href="${href}"${id === active ? ' aria-current="page"' : ''}>${t(label)}</a>`).join('') + '</nav>';
+}
+function langSwitch(){ return ''; }
+function sideLang(){
+  return `<div class="sidelang"><span>${t(DATA.langLabel)}</span>
+    <button class="langbtn ${lang==='en'?'on':''}" data-lang="en" type="button">EN</button>
+    <button class="langbtn ${lang==='ar'?'on':''}" data-lang="ar" type="button">ع</button></div>`;
+}
+function slot(source){
+  return `<span class="slot"><span class="dash">\u2014</span><span class="src">${t(source)}</span></span>`;
 }
 function rows(items){
   return items.map(([n, d]) => `<div class="row"><div><span class="n">${t(n)}</span><span class="d">${t(d)}</span></div></div>`).join('');
@@ -382,29 +393,132 @@ function countLine(all){
 function header(){
   return `<h1>${DATA.title}</h1><p class="fact">${t(DATA.fact)}</p>`;
 }
-function langSwitch(){
-  return `<div class="lang"><span>${t(DATA.langLabel)}</span>
-    <button class="btn ${lang==='en'?'sel':''}" data-lang="en" type="button">English</button>
-    <button class="btn ${lang==='ar'?'sel':''}" data-lang="ar" type="button">العربية</button></div>`;
-}
 
 const RENDER = {
   home(){
     const all = store.get();
+    const openTasks = DATA.tasks.filter(([k]) => !all[k]).length;
+    const cards = [
+      ['overview','index.html#overview',P('Overview','نظرة عامة'),
+        P('Today, the three numbers that matter, and the week ahead','النهاردة، التلات أرقام المهمة، والأسبوع الجاى'),
+        P('Waiting on your extranet export','مستنية تصدير الإكسترانت')],
+      ['market','market.html',P('Comp set','الكمب سيت'),
+        P('Fifteen hotels around us, public rates at 30, 60 and 90 days','خمستاشر فندق حوالينا، أسعار علنية على ٣٠ و٦٠ و٩٠ يوم'),
+        P('Median 157 / 144 / 162, ours 170 / 162 / 162','الميديان ١٥٧ / ١٤٤ / ١٦٢، إحنا ١٧٠ / ١٦٢ / ١٦٢')],
+      ['course','index.html#course',P('Course','الكورس'),
+        P('The E-Commerce Manager course: ten episodes, the deck and the two Arabic explainers','كورس مدير التجارة الإلكترونية: عشر حلقات، الديك، والشرحتين بالعربى'),
+        P('10 episodes, a 74-slide deck','١٠ حلقات، ديك ٧٤ سلايد')],
+      ['target','target.html',P('Target','التارجت'),
+        P('The weekly booking target and where we stand against it','تارجت الحجوزات الأسبوعى وإحنا فين منه'),
+        P('52 bookings a week, sample','٥٢ حجز فى الأسبوع، مثال')],
+      ['tasks','tasks.html',P('Today tasks','مهام النهاردة'),
+        P('Everything on the work list, with the file each one needs','كل اللى على لستة الشغل، مع ملف كل واحدة'),
+        openTasks + ' ' + t(P('open','مفتوحة'))],
+      ['schedule','schedule.html',P('Schedule','السكادول'),
+        P('The week, the events and a suggested day','الأسبوع، المناسبات، ويوم مقترح'),
+        P('Next: GTM, 8-9 January','الجاى: GTM، ٨-٩ يناير')],
+      ['files','files.html',P('Files','الملفات'),
+        P('Your sheets in Drive, one link each','شيتاتك فى الدرايف، لينك لكل واحد'),
+        DATA.files.length + ' ' + t(P('files','ملفات'))]
+    ];
+    return `<div class="pagehead"><h1>${DATA.title}</h1><p class="fact">${t(DATA.fact)}</p></div>
+      <p class="intro">${t(P('Everything about the hotel work sits in a tab. Open one and the whole topic is there.','كل حاجة عن شغل الفندق فى تاب. افتح واحد تلاقى الموضوع كله.'))}</p>
+      <div class="cards">${cards.map(([id, href, title, desc, stat]) => `
+        <a class="card topic" href="${href}">
+          <span class="caps">${t(title)}</span>
+          <p class="tdesc">${t(desc)}</p>
+          <span class="tstat">${typeof stat === 'string' ? stat : t(stat)}</span>
+        </a>`).join('')}</div>
+      <footer>${t(DATA.closing)}</footer>`;
+  },
+  overview(){
+    const all = store.get();
+    const openTasks = DATA.tasks.filter(([k]) => !all[k]).length;
     const daysDone = DATA.days.filter(([k]) => all[k]).length;
-    return header() + langSwitch() +
-      `<p class="intro">${t(DATA.intro)}</p>
-       <h2>${t(DATA.todayLabel)}</h2>
-       ${rows(DATA.todayDone)}
-       ${DATA.todayOpen.map(([n,d]) => `<div class="note"><b>${t(n)}</b>${t(d)}</div>`).join('')}
-       <h3>${t(P('Where things stand','الوضع دلوقتى'))}</h3>
-       ${rowsVal([
-         [P('Open tasks','مهام مفتوحة'), countLine(all)],
-         [P('Days ticked','أيام متعلّمة'), lang === 'ar' ? (daysDone + ' من ' + DATA.days.length) : (daysDone + ' / ' + DATA.days.length)],
-         [P('This week\u2019s sample target','تارجت الأسبوع للمثال'), '52']
-       ])}
-       <p class="caption">${t(P('The sample target is an illustration, not your approved target. Real progress needs the actual bookings from your extranet.','تارجت المثال توضيحى، مش تارجتك المعتمد. التقدم الحقيقى محتاج حجوزات الإكسترانت الفعلية.'))}</p>
-       <footer>${t(DATA.closing)}</footer>`;
+    const src = P('extranet export','تصدير الإكسترانت');
+    const periods = [P('Yesterday','إمبارح'), P('This month','الشهر ده'), P('Last month','الشهر اللى فات'), P('Last 12 months','آخر ١٢ شهر')];
+    const kpi = (title) => `<div class="card kpi"><span class="caps">${t(title)}</span>
+      ${periods.map(pr => `<div class="krow"><span class="kname">${t(pr)}</span>${slot(src)}</div>`).join('')}</div>`;
+    const dayNames = lang === 'ar' ? ['حد','اتنين','تلات','أربع','خميس','جمعة','سبت'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const strip = [];
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(2026, 11, 14 + i);
+      strip.push([dayNames[d.getDay()], d.getDate()]);
+    }
+    const first = new Date(2026, 11, 1);
+    const lead = first.getDay();
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push('<span class="calcell pad"></span>');
+    for (let d = 1; d <= 31; d++) {
+      const today = d === 13;
+      cells.push(`<span class="calcell${today ? ' today' : ''}">${d}</span>`);
+    }
+    const chans = [P('Direct','مباشر'), 'Booking.com', 'Expedia', P('Other channels','قنوات تانية'), P('Total','الإجمالى')];
+    return `<div class="pagehead"><span class="caps">${t(P('Overview','نظرة عامة'))}</span><h1>${t(P('Today at a glance','النهاردة فى نظرة'))}</h1></div>
+      <div class="switcher">
+        <div class="chips"><button class="chip on" type="button">Casa White</button><button class="chip" type="button">Casa Cook</button></div>
+        <span class="stamp">${t(P('Last updated','آخر تحديث'))}: ${t(P('Sunday 13 December 2026, 13:00 Cairo','الأحد ١٣ ديسمبر ٢٠٢٦، ١:٠٠ القاهرة'))}</span>
+      </div>
+      <div class="cards three">${kpi(P('Revenue','الإيرادات'))}${kpi(P('Rooms booked','الغرف المحجوزة'))}${kpi(P('ADR','متوسط سعر الغرفة'))}</div>
+      <p class="caption">${t(P('Those twelve numbers live in your extranet and your PMS. The dashboard has no connection to them, so the slots stay empty rather than showing a guess.','التناشر رقم دول فى الإكسترانت والـPMS بتاعك. الداشبورد مش متوصّل بيهم، فالمربعات فاضية بدل ما توريك تخمين.'))}</p>
+      <div class="cards two">
+        <div class="card"><span class="caps">${t(P('Open items','حاجات مفتوحة'))}</span>
+          <div class="krow"><span class="kname">${t(P('Open tasks','مهام مفتوحة'))}</span><span class="kval" dir="ltr">${openTasks} / ${DATA.tasks.length}</span></div>
+          <div class="krow"><span class="kname">${t(P('Days ticked','أيام متعلّمة'))}</span><span class="kval" dir="ltr">${daysDone} / ${DATA.days.length}</span></div>
+          <div class="krow"><span class="kname">${t(P('Comp set refreshed','الكمب سيت اتحدّث'))}</span><span class="kval" dir="ltr">13 Dec</span></div>
+          <div class="krow"><span class="kname">${t(P('Next event','أقرب مناسبة'))}</span><span class="kval">GTM, 8-9 Jan</span></div>
+        </div>
+        <div class="card"><span class="caps">${t(P('Alerts from the extranet','تنبيهات الإكسترانت'))}</span>
+          ${[P('Push timeouts','مهلة الدفع'), P('Rate plans expiring','خطط أسعار بتنتهى'), P('Push errors','أخطاء دفع')].map(a =>
+            `<div class="krow"><span class="kname">${t(a)}</span>${slot(src)}</div>`).join('')}
+        </div>
+      </div>
+      <div class="card"><span class="caps">${t(P('The coming week','الأسبوع الجاى'))}</span>
+        <div class="strip">${strip.map(([dn, dd]) => `<div class="daycell"><span class="dname">${dn}</span><span class="dnum">${dd}</span>${slot(P('bookings','حجوزات'))}</div>`).join('')}</div>
+      </div>
+      <div class="cards two">
+        <div class="card"><span class="caps">${t(P('December 2026','ديسمبر ٢٠٢٦'))}</span>
+          <div class="cal">${cells.join('')}</div>
+          <p class="caption">${t(P('Closed days come from the extranet calendar; nothing here is marked yet.','أيام الإغلاق بتيجى من كالندر الإكسترانت؛ مفيش يوم متعلّم لسه.'))}</p>
+        </div>
+        <div class="card"><span class="caps">${t(P('Bookings by channel','الحجوزات بالقناة'))}</span>
+          <div class="chips small">${['Today','Yesterday','7 days','30 days'].map((x, i) => `<button class="chip${i === 3 ? ' on' : ''}" type="button">${x}</button>`).join('')}</div>
+          ${chans.map(c => `<div class="krow"><span class="kname">${typeof c === 'string' ? c : t(c)}</span>${slot(src)}</div>`).join('')}
+        </div>
+      </div>
+      <footer>${t(DATA.closing)}</footer>`;
+  },
+  course(){
+    const eps = [
+      P('A day as E-Commerce Manager','يوم فى شغل مدير التجارة الإلكترونية'),
+      P('Conversion is not one number','الكونفرجن مش رقم واحد'),
+      P('One public rate','سعر علنى واحد'),
+      P('Your OTA page','صفحتك على الأوتا'),
+      P('Availability and restrictions','الإتاحة والشروط'),
+      P('Who to contract with','تتعاقد مع مين'),
+      P('Before you sign','قبل ما توقّع'),
+      P('Bed banks','البد بانكس'),
+      P('The true cost of a channel','التكلفة الحقيقية للقناة'),
+      P('A five-number weekly report','تقرير أسبوعى بخمس أرقام')
+    ];
+    return `<div class="pagehead"><span class="caps">${t(P('Course','الكورس'))}</span><h1>${t(P('The E-Commerce Manager course','كورس مدير التجارة الإلكترونية'))}</h1>
+      <p class="fact">${t(P('Ten short episodes, a 74-slide deck and two Arabic explainers.','عشر حلقات قصيرة، ديك ٧٤ سلايد، وشرحتين بالعربى.'))}</p></div>
+      <div class="card"><span class="caps">${t(P('The ten episodes','العشر حلقات'))}</span>
+        <ol class="eps">${eps.map(e => `<li>${t(e)}</li>`).join('')}</ol>
+        <p class="caption">${t(P('The episode videos stay off this page, as you asked. Say the word and I put them back.','فيديوهات الحلقات بره الصفحة زى ما طلبت. قول وأنا أرجّعها.'))}</p>
+      </div>
+      <div class="cards two">
+        <div class="card"><span class="caps">${t(P('The deck','الديك'))}</span>
+          <p>${t(P('74 slides, editable PowerPoint, English, with a written summary under each lesson.','٧٤ سلايد، باور بوينت قابل للتعديل، إنجليزى، وتحت كل درس ملخص مكتوب.'))}</p>
+          ${slot(P('not linked yet: the file is not in your Drive','مش متوصّل: الملف مش فى الدرايف'))}
+        </div>
+        <div class="card"><span class="caps">${t(P('The documents','المستندات'))}</span>
+          <p>${t(P('Course PDF, 74 pages, English. Channel Types and Distribution PDFs, Arabic.','PDF الكورس ٧٤ صفحة إنجليزى. أنواع القنوات والتوزيع بالعربى.'))}</p>
+          ${slot(P('not linked yet: the files are not in your Drive','مش متوصّلين: الملفات مش فى الدرايف'))}
+        </div>
+      </div>
+      <p class="caption">${t(P('To put the deck and the PDFs on this tab I need the files themselves, sent again or made again. The episodes are yours and stay private.','عشان أحط الديك والـPDF على التاب محتاج الملفات نفسها، تتبعت تانى أو تتعمل تانى. الحلقات بتاعتك وبتفضل خاصة.'))}</p>
+      <footer>${t(DATA.closing)}</footer>`;
   },
   tasks(){
     const all = store.get();
@@ -592,7 +706,9 @@ function wire(){
 }
 
 function render(){
-  const p = document.body.dataset.page || 'home';
+  let p = document.body.dataset.page || 'home';
+  const hashPage = (location.hash || '').replace('#','');
+  if (p === 'home' && hashPage && RENDER[hashPage]) p = hashPage;
   const rtl = lang === 'ar';
   document.documentElement.lang = lang;
   document.documentElement.dir = rtl ? 'rtl' : 'ltr';
@@ -604,9 +720,12 @@ function render(){
   }
   if (p === 'market' && RATES_API && !sheet.loaded) sheetLoad();
   const out = '<button class="btn" id="signout" type="button">' + t(P('Sign out', 'خروج')) + '</button>';
-  app.innerHTML = '<div class="wrap"><div class="topbar">' + out + '</div>' + navHtml(p) + (RENDER[p] ? RENDER[p]() : RENDER.home()) + '</div>';
+  app.innerHTML = '<div class="app"><aside class="side"><div class="brand">Casa White <i>//</i> Casa Cook</div>'
+    + navHtml(p) + '<div class="sidefoot">' + sideLang() + out + '</div></aside>'
+    + '<main class="main"><div class="inner">' + (RENDER[p] ? RENDER[p]() : RENDER.home()) + '</div></main></div>';
   wire();
   const so = document.getElementById('signout');
   if (so) so.addEventListener('click', () => { try { localStorage.removeItem('cw-auth'); } catch(e){} render(); });
 }
+window.addEventListener('hashchange', render);
 render();
