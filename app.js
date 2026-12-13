@@ -175,7 +175,7 @@ const DATA = {
                   'إحنا فين مقابل الفنادق اللى حوالينا، ودراسة السوق بتقول ايه النهاردة.'),
   compRows: [
     [P('The weekly run', 'الرن الأسبوعى'), P('Delivered this morning at 9:16: the workbook, a chart and a two-slide deck', 'اتبعت الصبح ٩:١٦: الشيت والشارت وديك من شريحتين')],
-    [P('Hotels in the set', 'الفنادق فى الكمب سيت'), P('15 around us, 8 of them with a public rate', '١٥ حوالينا، ٨ منهم ليهم سعر علنى')],
+    [P('Hotels in the set', 'الفنادق فى الكمب سيت'), P('15 around us, 9 with a public rate now that TIME Marina is on Booking', '١٥ حوالينا، ٩ منهم ليهم سعر علنى بعد ما TIME Marina ظهرت على Booking')],
     [P('Our rate', 'سعرنا'), P('170, 162 and 162 USD at 30, 60 and 90 days', '١٧٠ و١٦٢ و١٦٢ دولار على ٣٠ و٦٠ و٩٠ يوم')],
     [P('Our position', 'موقعنا'), P('8 percent above the market median at 30 days, 13 at 60, level at 90', '٨ فى المية فوق ميديان السوق على ٣٠ يوم، و١٣ على ٦٠، ومتساويين على ٩٠')],
     [P('New this week', 'الجديد الأسبوع ده'), P('TIME Marina North Coast now on Booking at 92.5 USD, 1 km away; Aura at 90 days fell to 102', 'TIME Marina North Coast بقى على Booking بـ٩٢.٥ دولار، على بعد ١ كم؛ وAura على ٩٠ يوم نزل لـ١٠٢')]
@@ -195,15 +195,29 @@ const DATA = {
   legendMedian: P('Market median', 'ميديان السوق'),
   windows: [P('30 days','٣٠ يوم'), P('60 days','٦٠ يوم'), P('90 days','٩٠ يوم')],
   ours: [170, 162, 162],
-  median: [157, 143, 162],
+  median: [157, 144, 162],
   positionTitle: P('Our position against the median', 'موقعنا مقابل الميديان'),
   positionNote: P('Above the line means we are dearer than the middle of the market.', 'فوق الخط يعنى إحنا أغلى من نص السوق.'),
   hotelsTitle: P('The hotels in the set', 'الفنادق فى الكمب سيت'),
-  hotelsNote: P('Fifteen hotels around us, eight with a public rate. The hotel-by-hotel bars need today\u2019s full price list from the workbook; two are on the page now.',
-                 '١٥ فندق حوالينا، ٨ منهم ليهم سعر علنى. شرايط الفنادق محتاجة قائمة الأسعار الكاملة من شيت النهاردة؛ اتنين على الصفحة دلوقتى.'),
+  hotelsNote: P('Public rates in US dollars a night at 30, 60 and 90 days, cheapest first, from the 13 December workbook. Six hotels show no public rate at all; they are listed, not left out. TIME Marina is room only, so its bars are drawn but kept out of the median.',
+                 'أسعار علنية بالدولار فى الليلة على ٣٠ و٦٠ و٩٠ يوم، من الأرخص للأغلى، من شيت ١٣ ديسمبر. ستة فنادق مفيش ليهم سعر علنى خالص؛ مكتوبين مش متشالين. TIME Marina روم فقط، فشرايطها موجودة بس مش داخلة فى الميديان.'),
+  noRate: P('no public rate', 'مفيش سعر علنى'),
   hotelBars: [
-    [P('TIME Marina North Coast', 'TIME Marina North Coast'), 92.5],
-    [P('Aura, 90 days', 'Aura، ٩٠ يوم'), 102]
+    {n: P('Golden Lake Marina','جولدن ليك مارينا'), r:[71,71,71]},
+    {n: P('TIME Marina North Coast','TIME Marina North Coast'), r:[92.5,92.5,130.5]},
+    {n: P('Aura Resort Sidi Abd El-Rahman','أورا ريزورت سيدى عبد الرحمن'), r:[97,120,102]},
+    {n: P('The G Hotel Seashell','ذا جى هوتيل سى شل'), r:[126,126,126]},
+    {n: P('Rixos Premium Alamein','ريكسوس بريميوم العلمين'), r:[143.5,143.5,162]},
+    {n: P('Casa White (us)','كازا وايت (إحنا)'), r:[170,162,162], us:true},
+    {n: P('Address Beach Resort Marassi','أدريس بيتش ريزورت مراسى'), r:[170,170,170]},
+    {n: P('Concha Beach New Alamein','كونشا بيتش العلمين الجديدة'), r:[206,null,null]},
+    {n: P('My Otel North Coast','ماى أوتيل الساحل'), r:[228,228,228]},
+    {n: P('Casa Cook North Coast','كازا كوك الساحل'), r:null},
+    {n: P('Al Alamein Hotel','فندق العلمين'), r:null},
+    {n: P('JAZ Almaza Beach Resort','جاز الماظة بيتش ريزورت'), r:null},
+    {n: P('Ghazala Alamein Resort & Spa','غزالة العلمين ريزورت'), r:null},
+    {n: P('Rhactus Hotel New Alamein','راكتوس العلمين الجديدة'), r:null},
+    {n: P('Dayz Inn Alamein North Coast','دايز إن العلمين'), r:null}
   ],
 
   closing: P('Updated Sunday 13 December 2026, 13:00 Cairo time.','محدّثة الأحد ١٣ ديسمبر ٢٠٢٦، ١:٠٠ بتوقيت القاهرة.'),
@@ -339,11 +353,18 @@ const RENDER = {
       </div>`;
     });
 
-    const maxPrice = Math.max.apply(null, DATA.hotelBars.map((h) => h[1]));
-    const hotels = DATA.hotelBars.map(([name, price]) => `<div class="hrow">
-      <div class="hlabel">${t(name)}</div>
-      <div class="hline"><div class="htrack"><i style="width:${(price / maxPrice) * 100}%"></i></div><span class="hval" dir="ltr">${price}</span></div>
-    </div>`).join('');
+    const maxPrice = 228;
+    const wlab = lang === 'ar' ? ['٣٠ ي', '٦٠ ي', '٩٠ ي'] : ['30d', '60d', '90d'];
+    const hotels = DATA.hotelBars.map((h) => {
+      const lbl = `<div class="hlabel${h.us ? ' us' : ''}">${t(h.n)}</div>`;
+      if (!h.r) return `<div class="hrow">${lbl}<div class="hnone">${t(DATA.noRate)}</div></div>`;
+      const lines = h.r.map((v, i) => `<div class="hline">
+        <span class="hw" dir="ltr">${wlab[i]}</span>
+        <div class="htrack"><i class="${h.us ? 'us' : ''}" style="width:${v ? (v / maxPrice) * 100 : 0}%"></i></div>
+        <span class="hval" dir="ltr">${v ? v : '\u2014'}</span>
+      </div>`).join('');
+      return `<div class="hrow">${lbl}${lines}</div>`;
+    }).join('');
 
     return header() + langSwitch() +
       `<p class="intro">${t(DATA.marketIntro)}</p>
