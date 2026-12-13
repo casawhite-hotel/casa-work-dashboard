@@ -243,10 +243,13 @@ const rateStore = {
 
 const RATES_API = 'https://script.google.com/macros/s/AKfycbxOpfwDTZwToA1WURBUJZju9akwqhZFQFtjFzTsCEM1SYbsostmsz2Haqy_YewpRady/exec';
 const RATES_TOKEN = '88b71597c8f321ada7b25d1fb3e0ba78';
-const sheet = { rows: {}, loaded: false, status: '' };
+const sheet = { rows: {}, loaded: false, status: '', pending: {} };
 const hotelKey = (h) => (h && h.n) ? h.n.en : '';
 function sheetValue(h, i){
-  const row = sheet.rows[hotelKey(h)];
+  const k = hotelKey(h);
+  const p = sheet.pending[k + '-' + i];
+  if (p !== undefined) return (p === '' || p === null) ? null : Number(p);
+  const row = sheet.rows[k];
   if (row && row[i] !== null && row[i] !== undefined && row[i] !== '') return Number(row[i]);
   return null;
 }
@@ -280,6 +283,7 @@ async function sheetSave(hotel, vals){
     const j = await r.json();
     if (j && j.ok) {
       sheet.rows[hotel] = [vals[0], vals[1], vals[2]];
+      [0,1,2].forEach(i => { delete sheet.pending[hotel + '-' + i]; });
       const d = new Date();
       const hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
       setRateStatus(t(P('Saved to your Google Sheet at ', 'اتحفظ فى شيت جوجل الساعة ')) + hh + ':' + mm);
@@ -563,7 +567,10 @@ function wire(){
         const raw = box ? (box.value || '').trim() : '';
         return raw === '' ? '' : Number(raw);
       });
-      if (hotel && RATES_API) sheetSave(hotel, vals);
+      if (hotel && RATES_API) {
+        [0,1,2].forEach(i => { sheet.pending[hotel + '-' + i] = vals[i]; });
+        sheetSave(hotel, vals);
+      }
       render();
     });
   });
