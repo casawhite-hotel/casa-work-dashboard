@@ -283,6 +283,7 @@ async function sheetSave(hotel, vals){
       const d = new Date();
       const hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
       setRateStatus(t(P('Saved to your Google Sheet at ', 'اتحفظ فى شيت جوجل الساعة ')) + hh + ':' + mm);
+      if (document.body.dataset.page === 'market') render();
     } else {
       setRateStatus(t(P('The sheet did not accept it. Kept in this browser.', 'الشيت مش قبلها. اتحفظت فى المتصفح.')));
     }
