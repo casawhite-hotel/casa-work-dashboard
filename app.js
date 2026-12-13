@@ -142,7 +142,7 @@ const DATA = {
   ],
   dates: [
     [P('8 and 9 January 2027','٨ و٩ يناير ٢٠٢٧'), P('GTM Global Tourism Market, Hilton Grand Nile. You are registered','GTM، هيلتون جراند نايل. انت مسجل')],
-    [P('12 January 2027','١٢ يناير ٢٠٢٧'), P('HSMAI POWER-UP, if you decide to go','HSMAI POWER-UP، لو قررت تروح')]
+    [P('12 January 2027','١٢ يناير ٢٠٢٧'), P('HSMAI POWER-UP, declined on 7 December as too expensive. Not attending','HSMAI POWER-UP، اعتذرت عنه ٧ ديسمبر لأنه غالى. مش هتحضر')]
   ],
   slotsTitle: P('My suggested day','اليوم المقترح'),
   slotsNote: P('This is my guess at a day that fits the work. Tell me your real hours and I fix it.','ده تخمينى ليوم يمشى مع الشغل. قولى مواعيدك الحقيقية وأنا أظبطه.'),
