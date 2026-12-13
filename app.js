@@ -46,6 +46,7 @@ const DATA = {
     ['t10', P('Pick where the Egypt channels start', 'اختار نبدأ منين فى قنوات مصر'),
       P('Hotel only, or chalets too', 'الفندق بس ولا الشاليهات كمان')]
   ],
+  taskFiles: { t1: 4, t2: 0, t3: 7, t4: 6, t5: 5, t6: 3, t7: 3, t8: 3, t9: 4, t10: 2 },
   openOf: P('open of', 'مفتوحين من'),
   allDone: P('All done', 'كله خلص'),
 
@@ -203,6 +204,8 @@ const DATA = {
   hotelsNote: P('Public rates in US dollars a night at 30, 60 and 90 days, cheapest first, from the 13 December workbook. Six hotels show no public rate at all; they are listed, not left out. TIME Marina is room only, so its bars are drawn but kept out of the median.',
                  'أسعار علنية بالدولار فى الليلة على ٣٠ و٦٠ و٩٠ يوم، من الأرخص للأغلى، من شيت ١٣ ديسمبر. ستة فنادق مفيش ليهم سعر علنى خالص؛ مكتوبين مش متشالين. TIME Marina روم فقط، فشرايطها موجودة بس مش داخلة فى الميديان.'),
   noRate: P('no public rate', 'مفيش سعر علنى'),
+  ratesTitle: P('Fill in the rates here', 'املا الأسعار هنا'),
+  ratesNote: P('Type a rate and it is kept in this browser, the same way the ticks are. This does not write back to your Google Sheet: the workbook in Drive stays as it is, and another device sees its own numbers.', 'اكتب السعر وهيتحفظ فى المتصفح ده، زى التعلّم. ده مش بيكتب فى شيت جوجل: الملف فى الدرايف زى ما هو، والجهاز التانى بيشوف أرقامه هو.'),
   hotelBars: [
     {n: P('Golden Lake Marina','جولدن ليك مارينا'), r:[71,71,71]},
     {n: P('TIME Marina North Coast','TIME Marina North Coast'), r:[92.5,92.5,130.5]},
@@ -232,6 +235,10 @@ const t = (pair) => pair ? (lang === 'ar' ? pair.ar : pair.en) : '';
 const store = {
   get(){ try { return JSON.parse(localStorage.getItem('cw-ticks') || '{}'); } catch(e){ return {}; } },
   set(o){ try { localStorage.setItem('cw-ticks', JSON.stringify(o)); } catch(e){} }
+};
+const rateStore = {
+  get(){ try { return JSON.parse(localStorage.getItem('cw-rates') || '{}'); } catch(e){ return {}; } },
+  set(o){ try { localStorage.setItem('cw-rates', JSON.stringify(o)); } catch(e){} }
 };
 
 const GATE = { user: 'mina', hash: '929a130a0ce845e474a39dac23de7ac717567ee8a246771f7997ba59f9328aa6' };
@@ -296,15 +303,19 @@ function rowsVal(items){
 function rowsFact(items){
   return items.map(([n, v]) => `<div class="row"><div><span class="n">${t(n)}</span></div><div class="v fv">${typeof v === 'string' ? v : t(v)}</div></div>`).join('');
 }
-function tickList(id, items){
+function tickList(id, items, fileMap){
   const ticks = store.get();
   return `<ul class="list" data-group="${id}">` + items.map(([key, n, d]) => {
     const done = !!ticks[key];
+    const fi = fileMap ? fileMap[key] : undefined;
+    const link = (fi !== undefined && DATA.files[fi])
+      ? `<a class="filelink" href="${DATA.files[fi][1]}" target="_blank" rel="noopener">${t(DATA.files[fi][0])}</a>`
+      : '';
     return `<li class="${done ? 'done' : ''}" data-key="${key}">
       <button class="check" type="button" role="checkbox" aria-checked="${done}" aria-label="${t(n)}">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
       </button>
-      <div><span class="n">${t(n)}</span><span class="d">${t(d)}</span></div>
+      <div><span class="n">${t(n)}</span><span class="d">${t(d)}</span>${link}</div>
     </li>`;
   }).join('') + '</ul>';
 }
@@ -346,7 +357,7 @@ const RENDER = {
       `<h2>${t(DATA.tasksTitle)}</h2>
        <p class="count" id="count">${countLine(all)}</p>
        <p>${t(DATA.tasksIntro)}</p>
-       ${tickList('tasks', DATA.tasks)}
+       ${tickList('tasks', DATA.tasks, DATA.taskFiles)}
        <h2>${t(DATA.daysLabel)}</h2>
        <p>${t(DATA.daysIntro)}</p>
        ${tickList('days', DATA.days)}
@@ -396,14 +407,15 @@ const RENDER = {
 
     const maxPrice = 228;
     const wlab = lang === 'ar' ? ['٣٠ ي', '٦٠ ي', '٩٠ ي'] : ['30d', '60d', '90d'];
-    const hotels = DATA.hotelBars.map((h) => {
+    const sv = rateStore.get();
+    const hotels = DATA.hotelBars.map((h, idx) => {
       const lbl = `<div class="hlabel${h.us ? ' us' : ''}">${t(h.n)}</div>`;
       if (!h.r) return `<div class="hrow">${lbl}<div class="hnone">${t(DATA.noRate)}</div></div>`;
-      const lines = h.r.map((v, i) => `<div class="hline">
+      const lines = h.r.map((v0, i) => { const v = (sv[idx + '-' + i] !== undefined && sv[idx + '-' + i] !== '') ? Number(sv[idx + '-' + i]) : v0; return `<div class="hline">
         <span class="hw" dir="ltr">${wlab[i]}</span>
         <div class="htrack"><i class="${h.us ? 'us' : ''}" style="width:${v ? (v / maxPrice) * 100 : 0}%"></i></div>
         <span class="hval" dir="ltr">${v ? v : '\u2014'}</span>
-      </div>`).join('');
+      </div>`; }).join('');
       return `<div class="hrow">${lbl}${lines}</div>`;
     }).join('');
 
@@ -420,6 +432,14 @@ const RENDER = {
        <h3>${t(DATA.hotelsTitle)}</h3>
        <div class="hotels">${hotels}</div>
        <p class="caption">${t(DATA.hotelsNote)}</p>
+       <h3>${t(DATA.ratesTitle)}</h3>
+       <table class="rtable"><thead><tr><th></th><th dir="ltr">30d</th><th dir="ltr">60d</th><th dir="ltr">90d</th></tr></thead><tbody>
+       ${DATA.hotelBars.map((h, idx) => `<tr><th>${t(h.n)}</th>` + [0,1,2].map(i => {
+         const v = (sv[idx + '-' + i] !== undefined) ? sv[idx + '-' + i] : (h.r && h.r[i] != null ? h.r[i] : '');
+         return `<td><input class="rate" inputmode="decimal" data-k="${idx}-${i}" value="${v}"></td>`;
+       }).join('') + '</tr>').join('')}
+       </tbody></table>
+       <p class="caption">${t(DATA.ratesNote)}</p>
        <h3>${t(P('What changed this week','اللى اتغير الأسبوع ده'))}</h3>
        ${rows([DATA.compRows[0], DATA.compRows[1], DATA.compRows[4]])}
        <p class="caption">${t(DATA.marketNote)}</p>
@@ -467,6 +487,15 @@ function wire(){
       li.classList.toggle('done', isDone);
       li.querySelector('.check').setAttribute('aria-checked', isDone);
       if (li.closest('ul').getAttribute('data-group') === 'tasks') updateCount(all);
+    });
+  });
+  document.querySelectorAll('input.rate').forEach(el => {
+    el.addEventListener('change', () => {
+      const all = rateStore.get();
+      const v = (el.value || '').trim();
+      if (v === '') delete all[el.getAttribute('data-k')]; else all[el.getAttribute('data-k')] = v;
+      rateStore.set(all);
+      render();
     });
   });
   const input = document.getElementById('booked');
