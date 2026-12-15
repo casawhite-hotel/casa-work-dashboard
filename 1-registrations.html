@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>Dashboard — Casa White</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#251f21;--ink2:#585254;--hairline:#eae9ea;--teal:#73a89a;--sand:#f4efec;--page:#fff;--warn:#b4552d;--navy:#1e3a5f}
+html,body{margin:0;background:var(--page);color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:24px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:20px 20px 72px}
+@media(min-width:768px){.wrap{padding:36px 36px 80px}}
+.brand{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin:0 0 20px}
+.brand b{font-weight:600;color:var(--ink)}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;line-height:1.2;letter-spacing:-.02em;margin:0 0 6px}
+@media(min-width:768px){h1{font-size:34px}}
+.sub{color:var(--ink2);margin:0 0 20px}
+.login{max-width:340px;margin:32px 0 0}
+label{display:block;font-size:13px;color:var(--ink2);margin:0 0 6px}
+input[type=password],input[type=text]{font-family:inherit;font-size:16px;color:var(--ink);width:100%;padding:12px 14px;border:1px solid #d8d5d6;border-radius:10px;background:#fff}
+input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+input[readonly]{background:var(--sand);color:var(--ink2)}
+.field{margin:0 0 16px}
+.btn{border:1px solid var(--hairline);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.btn.ghost{border-color:transparent;color:var(--ink2);padding:9px 8px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--hairline);padding:0 0 14px;margin:0 0 6px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--hairline);background:#fff;color:var(--ink2);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-family:inherit}
+.pill[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.meta{color:var(--ink2);font-size:13px;margin:12px 0 4px}
+.card{border-top:1px solid var(--hairline);padding:18px 0;cursor:pointer}
+.badge{display:inline-block;font-size:11px;line-height:18px;padding:0 9px;border-radius:999px;background:var(--sand);color:var(--ink2);margin-left:8px;vertical-align:2px;font-weight:600}
+.badge[data-s=Confirmed]{background:var(--navy);color:#fff}
+.badge[data-s=Cancelled]{background:var(--warn);color:#fff}
+.badge[data-s=Tentative]{background:#c3d2e0;color:#1e3a5f}
+.badge[data-s=Done]{background:#5c7a5c;color:#fff}
+.badge[data-s=Contacted]{background:#c3d2e0;color:#1e3a5f}
+.card:first-of-type{border-top:none}
+.card .top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.nm{font-weight:600;font-size:16px}
+.when{color:var(--ink2);font-size:12px}
+.line{margin:6px 0 0;color:var(--ink)}
+.k{color:var(--ink2)}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+a:hover{color:var(--teal)}
+.note{background:var(--sand);border-radius:8px;padding:10px 12px;margin:10px 0 0;font-size:14px;line-height:22px;white-space:pre-wrap}
+.ticks{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.tick{border:1px solid #c9c6c7;background:#fff;color:var(--ink2);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.tick .box{width:16px;height:16px;border-radius:4px;border:1.5px solid #c9c6c7;display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:#fff}
+.tick[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.tick[aria-pressed=true] .box{background:#fff;border-color:#fff;color:var(--teal)}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.sbtn{border:1px solid var(--hairline);background:#fff;color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.sbtn[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.sbtn[data-s=Confirmed][aria-pressed=true]{background:var(--navy);border-color:var(--navy)}
+.sbtn[data-s=Cancelled][aria-pressed=true]{background:var(--warn);border-color:var(--warn)}
+.fb{display:flex;gap:8px;align-items:center;margin:10px 0 0}
+.fb input{flex:1;font-size:14px;padding:9px 12px;border:1px solid #d8d5d6;border-radius:8px;font-family:inherit}
+.saved{color:var(--teal);font-size:12px;min-width:48px}
+.empty{background:var(--sand);border-radius:10px;padding:18px;margin:18px 0 0;color:var(--ink2)}
+.error{background:#fdf0ef;border:1px solid #e9c9c5;color:#8a2f24;border-radius:8px;padding:12px 14px;font-size:14px;margin:14px 0 0;display:none}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--hairline);font-size:13px;color:var(--ink2);line-height:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="brand"><b>Casa White</b></p>
+
+  <div id="loginView">
+    <img src="https://casawhite-hotel.github.io/logo.png" alt="Casa White Hotel" style="display:block;height:56px;width:auto;margin:2px 0 18px">
+    <h1>Dashboard</h1>
+    <p class="sub">Every inquiry sent from the rooms page lands here.</p>
+    <div class="login">
+      <div class="field">
+        <label for="user">User name</label>
+        <input id="user" type="text" value="Casa White" readonly>
+      </div>
+      <div class="field">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password">
+      </div>
+      <p style="margin:14px 0 0"><button class="btn primary" id="go" type="button">Open</button> <button class="btn ghost" id="forgotBtn" type="button">Forgot password</button></p>
+      <div class="error" id="loginErr"></div>
+      <div class="note" id="setupPanel" hidden style="margin:18px 0 0;max-width:360px">
+        <b style="display:block;margin:0 0 10px">Choose your password</b>
+        <div class="field"><label for="suNew">New password (8 characters or more)</label><input id="suNew" type="password" autocomplete="new-password"></div>
+        <div class="field"><label for="suNew2">Repeat the new password</label><input id="suNew2" type="password" autocomplete="new-password"></div>
+        <p style="margin:0"><button class="btn primary" id="suSave" type="button">Save password</button> <span class="saved" id="suMsg"></span></p>
+      </div>
+      <div class="note" id="forgotPanel" hidden style="margin:16px 0 0">
+        <b style="display:block;margin:0 0 8px">Reset by email</b>
+        <p style="margin:0 0 10px;font-size:14px">We will email a one-time link to the address that owns the sheet. It works once and expires after 30 minutes.</p>
+        <button class="btn primary" id="forgotSend" type="button">Email me a reset link</button>
+        <p class="saved" id="forgotMsg" style="margin:10px 0 0"></p>
+      </div>
+      <div class="note" id="resetPanel" hidden style="margin:16px 0 0">
+        <b style="display:block;margin:0 0 8px">Choose a new password</b>
+        <div class="field"><label for="rsNew">New password (8 characters or more)</label><input id="rsNew" type="password" autocomplete="new-password"></div>
+        <div class="field"><label for="rsNew2">Repeat the new password</label><input id="rsNew2" type="password" autocomplete="new-password"></div>
+        <p style="margin:0"><button class="btn primary" id="rsSave" type="button">Save new password</button> <span class="saved" id="rsMsg"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="dashView" hidden>
+    <h1>Dashboard</h1>
+    <p class="sub" id="counts">Loading…</p>
+    <div class="toolbar">
+      <div class="filters" id="filters"></div>
+      <div style="display:flex;gap:6px">
+        <button class="btn" id="refresh" type="button">Refresh</button>
+        <button class="btn" id="cpBtn" type="button">Change password</button>
+        <button class="btn ghost" id="logout" type="button">Lock</button>
+      </div>
+    </div>
+    <div class="note" id="cpPanel" hidden>
+      <b id="cpTitle" style="display:block;margin:0 0 10px">Change your password</b>
+      <div class="field"><label for="cpCur">Current password</label><input id="cpCur" type="password" autocomplete="current-password"></div>
+      <div class="field"><label for="cpNew">New password (8 characters or more)</label><input id="cpNew" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="cpNew2">Repeat the new password</label><input id="cpNew2" type="password" autocomplete="new-password"></div>
+      <p style="margin:0"><button class="btn primary" id="cpSave" type="button">Save password</button> <button class="btn" id="cpCancel" type="button">Cancel</button> <span class="saved" id="cpMsg"></span></p>
+    </div>
+    <p class="meta" id="stamp"></p>
+    <div class="error" id="listErr"></div>
+    <style>#sumBody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#sumBody>div{padding:0 10px;border-left:1px solid #e6e2e2}#sumBody>div:first-child{padding-left:0;border-left:0}@media (max-width:560px){#sumBody{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}#sumBody>div:nth-child(3){padding-left:0;border-left:0;padding-top:10px;border-top:1px solid #e6e2e2;grid-column:1 / -1}}</style>
+    <div class="note" id="summary" hidden style="padding:12px;margin:10px 0 0;white-space:normal;line-height:1.3">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;flex-wrap:wrap">
+        <b style="font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)">Summary</b>
+        <span id="sumNote" style="font-size:11.5px;color:var(--ink2)">Every request that came in, whatever its status</span>
+      </div>
+      <div id="sumBody"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid #e6e2e2">
+        <button class="pill" type="button" data-cur="EGP" aria-pressed="true" style="padding:4px 10px;font-size:12.5px">EGP</button>
+        <button class="pill" type="button" data-cur="USD" aria-pressed="false" style="padding:4px 10px;font-size:12.5px">USD</button>
+        <span style="font-size:12px;color:var(--ink2)">1 USD =</span>
+        <input id="sumRate" type="number" min="1" step="0.01" style="width:56px;padding:4px 6px;font-size:12.5px;border:1px solid #d8d5d6;border-radius:6px;font-family:inherit">
+        <span style="font-size:12px;color:var(--ink2)">EGP</span>
+      </div>
+    </div>
+    <div class="note" id="revPanel" hidden style="padding:10px 12px;margin:10px 0 0;white-space:normal;line-height:1.25">
+      <div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between">
+        <div>
+          <div id="revLabel" style="font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink2);font-weight:700">Revenue</div>
+          <div id="revMain" style="font-size:20px;font-weight:600;margin:2px 0 0"></div>
+          <div id="revCount" style="font-size:12px;color:var(--ink2);margin:2px 0 0"></div>
+          <div id="revOther" style="font-size:12px;color:var(--ink2);margin:1px 0 0"></div>
+          <div id="revShare" style="font-size:11.5px;color:var(--ink2);margin:2px 0 0"></div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button class="pill" type="button" data-cur="EGP" aria-pressed="true" style="padding:4px 10px;font-size:12.5px">EGP</button>
+          <button class="pill" type="button" data-cur="USD" aria-pressed="false" style="padding:4px 10px;font-size:12.5px">USD</button>
+          <span style="font-size:12px;color:var(--ink2)">1 USD =</span>
+          <input id="revRate" type="number" min="1" step="0.01" value="53" style="width:56px;padding:4px 6px;font-size:12.5px;border:1px solid #d8d5d6;border-radius:6px;font-family:inherit">
+          <span style="font-size:12px;color:var(--ink2)">EGP</span>
+        </div>
+      </div>
+    </div>
+    <div id="list"></div>
+    <div class="empty" id="empty" hidden></div>
+  </div>
+
+  <div id="detail" hidden style="position:fixed;inset:0;background:rgba(37,31,33,.4);z-index:50;overflow:auto;padding:16px">
+    <div style="max-width:540px;margin:16px auto;background:#fff;border-radius:12px;padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px">
+        <b style="font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:20px">Booking details</b>
+        <button class="btn" id="detailClose" type="button">Close</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+  <footer>
+    Entries are saved to the Casa White registrations Google Sheet. Status and notes save straight to the sheet.<br>
+    Source: the inquiry form on casawhite-hotel.github.io/#rooms.<br>
+    <span style="font-size:11.5px;opacity:.75">Build 2026-12-15 15:57</span>
+  </footer>
+</div>
+<script>
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycby-PRZkGXdy-hluvb7SaQw-5NDjn8Pk48leX7BEOefDhUa6etzz2IszfbQP0SxNd1Y/exec';
+var USER = 'Casa White';
+var STATUSES = ['New', 'Contacted', 'Confirmed', 'Done', 'Cancelled'];
+var pw = '';
+var rows = [];
+var filter = 'All';
+var timer = null;
+
+var $ = function (id) { return document.getElementById(id); };
+
+function post(body) {
+  return fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  }).then(function (r) { return r.json(); });
+}
+
+function esc(text) {
+  return String(text == null ? '' : text).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  var p = iso.split('-');
+  if (p.length !== 3) return iso;
+  var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return Number(p[2]) + ' ' + months[Number(p[1]) - 1] + ' ' + p[0];
+}
+
+function money(total, currency) {
+  if (total === '' || total === null || total === undefined) return '';
+  var n = Number(total);
+  if (!isFinite(n)) return String(total);
+  var text = n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return currency === 'USD' ? 'US$ ' + text : 'EGP ' + text;
+}
+
+function showDash() {
+  $('loginView').hidden = true;
+  $('dashView').hidden = false;
+  load();
+  if (timer) clearInterval(timer);
+  timer = setInterval(function () { if (document.visibilityState === 'visible') load(true); }, 60000);
+}
+
+function lock() {
+  pw = '';
+  if (timer) clearInterval(timer);
+  timer = null;
+  $('dashView').hidden = true;
+  $('loginView').hidden = false;
+  $('pw').value = '';
+  $('cpPanel').hidden = true;
+  $('pw').focus();
+}
+
+function login() {
+  var value = $('pw').value;
+  if (!value) { $('pw').focus(); return; }
+  $('loginErr').style.display = 'none';
+  $('go').disabled = true;
+  $('go').textContent = 'Opening…';
+  post({ action: 'login', username: USER, password: value }).then(function (data) {
+    $('go').disabled = false;
+    $('go').textContent = 'Open';
+    if (data && data.ok) {
+      pw = value;
+      try { sessionStorage.setItem('cwreg', value); } catch (e) {}
+      showDash();
+      return;
+    }
+    if (data && data.error === 'setup') { openSetup(); return; }
+    $('loginErr').textContent = (data && data.error === 'locked') ? 'Too many tries. Try again in 15 minutes.' : 'Wrong password.';
+    $('loginErr').style.display = 'block';
+  }).catch(function () {
+    $('go').disabled = false;
+    $('go').textContent = 'Open';
+    $('loginErr').textContent = 'Could not reach the server. Check the connection and try again.';
+    $('loginErr').style.display = 'block';
+  });
+}
+
+function counts() {
+  var out = { All: rows.length };
+  STATUSES.forEach(function (s) { out[s] = 0; });
+  rows.forEach(function (r) { if (out[r.status] === undefined) out[r.status] = 0; out[r.status] += 1; });
+  return out;
+}
+
+function paintFilters() {
+  var c = counts();
+  var html = '';
+  ['All'].concat(STATUSES).forEach(function (s) {
+    html += '<button class="pill" type="button" data-f="' + s + '" aria-pressed="' + (filter === s) + '">' + s + ' ' + (c[s] || 0) + '</button>';
+  });
+  $('filters').innerHTML = html;
+  $('counts').textContent = rows.length + (rows.length === 1 ? ' registration' : ' registrations') + ' · ' + (c['New'] || 0) + ' new';
+}
+
+function paintList() {
+  var shown = rows.filter(function (r) { return filter === 'All' || r.status === filter; });
+  $('empty').hidden = shown.length > 0;
+  $('empty').textContent = rows.length ? 'Nothing with this status.' : 'No registrations yet. Every inquiry sent from the rooms page appears here.';
+  var html = '';
+  shown.forEach(function (r) {
+    var guests = [];
+    if (r.adults) guests.push(r.adults + ' adult' + (r.adults === '1' ? '' : 's'));
+    if (r.children && r.children !== '0') guests.push(r.children + ' child' + (r.children === '1' ? '' : 'ren') + (r.ages ? ' (ages ' + r.ages + ')' : ''));
+    var total = money(r.total, r.currency);
+    html += '<article class="card" data-ref="' + esc(r.reference) + '">' +
+      '<div class="top"><div><span class="nm">' + esc(r.name) + '</span><span class="badge" data-s="' + esc(r.status) + '">' + esc(r.status) + '</span> <span class="when">· ' + esc(r.reference) + '</span></div><div class="when">' + esc(r.when) + '</div></div>' +
+      '<p class="line"><b>' + esc(fmtDate(r.checkin)) + ' → ' + esc(fmtDate(r.checkout)) + '</b> · ' + esc(r.nights) + (r.nights === '1' ? ' night' : ' nights') + (guests.length ? ' · ' + esc(guests.join(', ')) : '') + '</p>' +
+      '<p class="line"><span class="k">Room:</span> ' + esc(r.roomType || '—') + ' · <span class="k">Meal:</span> ' + esc(r.mealPlan || '—') +
+      (total ? ' · <span class="k">Total:</span> <b>' + esc(total) + '</b>' : '') +
+      (r.promoCode ? ' · <span class="k">Promo:</span> ' + esc(r.promoCode) : '') + '</p>' +
+      ((r.phone || r.email) ? '<p class="line">' + (r.phone ? '<a href="tel:' + esc(r.phone.replace(/[^+0-9]/g, '')) + '">' + esc(r.phone) + '</a>' : '') + (r.email ? (r.phone ? ' · ' : '') + '<a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a>' : '') + '</p>' : '') +
+      (r.note ? '<p class="note">' + esc(r.note) + '</p>' : '') +
+      '<div class="status">' + STATUSES.map(function (s) {
+        return '<button class="sbtn" type="button" data-s="' + s + '" aria-pressed="' + (r.status === s) + '">' + s + '</button>';
+      }).join('') + '</div>' +
+      '<div class="fb"><input type="text" placeholder="Note for the team" value="' + esc(r.feedback) + '" maxlength="1000"><span class="saved"></span></div>' +
+      '</article>';
+  });
+  $('list').innerHTML = html;
+  paintRevenue();
+  paintSummary();
+}
+
+var revCur = 'EGP';
+
+function revenue() {
+  var sums = { EGP: 0, USD: 0 }, counts = { EGP: 0, USD: 0 };
+  rows.forEach(function (r) {
+    if (r.status !== 'Confirmed') return;
+    var n = Number(r.total);
+    if (!isFinite(n) || n <= 0) return;
+    var c = (r.currency === 'USD') ? 'USD' : 'EGP';
+    sums[c] += n;
+    counts[c] += 1;
+  });
+  return { sums: sums, counts: counts };
+}
+
+function sumStats() {
+  var rate = Number($('revRate').value) || Number($('sumRate').value) || 53;
+  function bucket(list) {
+    var b = { n: list.length, nights: 0, egp: 0 };
+    list.forEach(function (r) {
+      var nights = Number(r.nights);
+      b.nights += (isFinite(nights) ? nights : 0);
+      var t = Number(r.total);
+      if (!isFinite(t) || t <= 0) t = 0;
+      b.egp += (r.currency === 'USD') ? t * rate : t;
+    });
+    return b;
+  }
+  var confirmed = rows.filter(function (r) { return r.status === 'Confirmed' || r.status === 'Done'; });
+  var cancelled = rows.filter(function (r) { return r.status === 'Cancelled'; });
+  return { reached: bucket(rows), confirmed: bucket(confirmed), cancelled: bucket(cancelled), rate: rate };
+}
+
+function paintSummary() {
+  if (!rows.length || filter !== 'All') { $('summary').hidden = true; return; }
+  var s = sumStats();
+  var fmt = function (n) { return n.toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+  var cash = function (egp) { return revCur === 'USD' ? 'US$ ' + fmt(s.rate ? egp / s.rate : 0) : 'EGP ' + fmt(egp); };
+  var pct = function (a, b) { return b ? Math.round((a / b) * 100) + '%' : '—'; };
+  var r = s.reached;
+  function column(label, b, shares) {
+    var shareLine = shares
+      ? '<div style="margin-top:7px;font-size:11.5px;line-height:1.45;color:var(--ink2)">' + shares + '</div>'
+      : '<div style="margin-top:7px;font-size:11.5px;line-height:1.45;color:transparent">.</div>';
+    return '<div>' +
+      '<div style="font-size:12.5px;font-weight:700;color:var(--ink)">' + label + '</div>' +
+      '<div style="display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin-top:6px;font-size:12.5px;color:var(--ink2)">' +
+      '<span>Bookings</span><b style="text-align:right;color:var(--ink)">' + b.n + '</b>' +
+      '<span>Room nights</span><b style="text-align:right;color:var(--ink)">' + b.nights + '</b>' +
+      '<span>Revenue</span><b style="text-align:right;color:var(--ink);white-space:nowrap">' + cash(b.egp) + '</b>' +
+      '</div>' + shareLine + '</div>';
+  }
+  $('sumBody').innerHTML =
+    column('Total reached', s.reached, '') +
+    column('Total confirmed', s.confirmed,
+      pct(s.confirmed.n, r.n) + ' of bookings<br>' + pct(s.confirmed.nights, r.nights) + ' of nights<br>' + pct(s.confirmed.egp, r.egp) + ' of revenue') +
+    column('Total cancelled', s.cancelled,
+      pct(s.cancelled.n, r.n) + ' of bookings<br>' + pct(s.cancelled.nights, r.nights) + ' of nights<br>' + pct(s.cancelled.egp, r.egp) + ' of revenue');
+  $('sumNote').textContent = 'Every request that came in, whatever its status · 1 USD = EGP ' + s.rate;
+  $('summary').hidden = false;
+  $('summary').querySelectorAll('[data-cur]').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-cur') === revCur));
+  });
+}
+
+function paintRevenue() {
+  var show = (filter !== 'All');
+  $('revPanel').hidden = !show;
+  if (!show) return;
+  var rate = Number($('revRate').value) || Number($('sumRate').value) || 53;
+  try { localStorage.setItem('cwRate', String(rate)); } catch (e) {}
+  function bucket(list) {
+    var b = { n: 0, nights: 0, egp: 0 };
+    list.forEach(function (r) {
+      b.n += 1;
+      var nn = Number(r.nights);
+      b.nights += isFinite(nn) ? nn : 0;
+      var v = Number(r.total);
+      if (!isFinite(v) || v <= 0) return;
+      b.egp += (r.currency === 'USD') ? v * rate : v;
+    });
+    return b;
+  }
+  var mine = bucket(rows.filter(function (r) { return r.status === filter; }));
+  var all = bucket(rows);
+  var pct = function (a, b) { return b ? Math.round((a / b) * 100) + '%' : '—'; };
+  var fmt = function (n) { return n.toLocaleString('en-US', { maximumFractionDigits: 2 }); };
+  var usd = mine.egp / (rate || 1);
+  $('revLabel').textContent = filter + ' revenue';
+  $('revMain').textContent = revCur === 'USD' ? ('US$ ' + fmt(usd)) : ('EGP ' + fmt(mine.egp));
+  $('revCount').textContent = mine.n + (mine.n === 1 ? ' booking' : ' bookings') + ' · ' + mine.nights + (mine.nights === 1 ? ' night' : ' nights');
+  $('revOther').textContent = (revCur === 'EGP' ? ('= US$ ' + fmt(usd)) : ('= EGP ' + fmt(mine.egp))) + ' at 1 USD = EGP ' + rate;
+  $('revShare').textContent = pct(mine.n, all.n) + ' of bookings · ' + pct(mine.nights, all.nights) + ' of nights · ' + pct(mine.egp, all.egp) + ' of revenue';
+  $('revPanel').querySelectorAll('[data-cur]').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-cur') === revCur));
+  });
+}
+
+function load(silent) {
+  if (!pw) return;
+  if (!silent) $('stamp').textContent = 'Loading…';
+  post({ action: 'list', username: USER, password: pw }).then(function (data) {
+    if (!data || !data.ok) {
+      if (data && (data.error === 'bad login' || data.error === 'locked')) { lock(); return; }
+      $('listErr').textContent = 'Could not load the list. Try Refresh.';
+      $('listErr').style.display = 'block';
+      return;
+    }
+    $('listErr').style.display = 'none';
+    rows = data.rows || [];
+    paintFilters();
+    paintList();
+    $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }).catch(function () {
+    $('listErr').textContent = 'Could not reach the server. Try Refresh.';
+    $('listErr').style.display = 'block';
+  });
+}
+
+function update(reference, body, done) {
+  body.action = 'update';
+  body.username = USER;
+  body.password = pw;
+  body.reference = reference;
+  post(body).then(function (data) {
+    if (data && data.ok) { if (done) done(true); return; }
+    if (data && (data.error === 'bad login' || data.error === 'locked')) { lock(); return; }
+    if (done) done(false);
+  }).catch(function () { if (done) done(false); });
+}
+
+function openSetup() {
+  $('loginView').querySelector('.login').querySelector('#pw').parentNode.hidden = true;
+  $('loginView').querySelector('.login').querySelector('#go').parentNode.hidden = true;
+  $('loginView').querySelector('.login').querySelector('#user').parentNode.hidden = true;
+  $('loginView').querySelector('#forgotBtn').hidden = true;
+  $('setupPanel').hidden = false;
+  $('loginView').querySelector('h1').textContent = 'Choose your password';
+  $('loginView').querySelector('.sub').textContent = 'This dashboard has no password yet. Pick one now; only you will know it.';
+  $('suNew').focus();
+}
+
+$('suSave').addEventListener('click', function () {
+  var next = $('suNew').value, again = $('suNew2').value;
+  if (next.length < 8) { $('suMsg').textContent = 'at least 8 characters'; return; }
+  if (next !== again) { $('suMsg').textContent = 'the two do not match'; return; }
+  $('suMsg').textContent = 'saving';
+  $('suSave').disabled = true;
+  post({ action: 'setPassword', username: USER, password: '', next: next, confirm: again }).then(function (data) {
+    $('suSave').disabled = false;
+    if (data && data.ok) {
+      pw = next;
+      try { sessionStorage.setItem('cwreg', next); } catch (e) {}
+      $('setupPanel').hidden = true;
+      $('loginView').querySelector('h1').textContent = 'Dashboard';
+      $('loginView').querySelector('.sub').textContent = 'Every inquiry sent from the rooms page lands here.';
+      showDash();
+      return;
+    }
+    $('suMsg').textContent = (data && data.error) ? data.error : 'could not save';
+  }).catch(function () {
+    $('suSave').disabled = false;
+    $('suMsg').textContent = 'could not save';
+  });
+});
+
+function openCp(auto) {
+  $('cpPanel').hidden = false;
+  $('cpTitle').textContent = auto ? 'Choose your password' : 'Change your password';
+  $('cpCur').value = auto ? pw : '';
+  $('cpCur').parentNode.hidden = !!auto;
+  $('cpNew').value = '';
+  $('cpNew2').value = '';
+  $('cpMsg').textContent = '';
+  $('cpNew').focus();
+
+}
+
+$('cpBtn').addEventListener('click', function () {
+  if ($('cpPanel').hidden) openCp(false); else $('cpPanel').hidden = true;
+});
+$('cpCancel').addEventListener('click', function () { $('cpPanel').hidden = true; });
+$('cpSave').addEventListener('click', function () {
+  var cur = $('cpCur').value, next = $('cpNew').value, again = $('cpNew2').value;
+  if (next.length < 8) { $('cpMsg').textContent = 'at least 8 characters'; return; }
+  if (next !== again) { $('cpMsg').textContent = 'the two do not match'; return; }
+  $('cpSave').disabled = true;
+  $('cpMsg').textContent = 'saving';
+  post({ action: 'setPassword', username: USER, password: cur, next: next, confirm: again }).then(function (data) {
+    $('cpSave').disabled = false;
+    if (data && data.ok) {
+      pw = next;
+      try { sessionStorage.setItem('cwreg', next); } catch (e) {}
+      $('cpMsg').textContent = 'saved';
+      $('cpPanel').hidden = true;
+      $('cpBtn').hidden = false;
+      $('loginView').querySelector('.login').hidden = false;
+      $('loginView').querySelector('h1').textContent = 'Dashboard';
+      $('loginView').querySelector('.sub').textContent = 'Every inquiry sent from the rooms page lands here.';
+      showDash();
+      return;
+    }
+    $('cpMsg').textContent = (data && data.error) ? data.error : 'could not save';
+  }).catch(function () {
+    $('cpSave').disabled = false;
+    $('cpMsg').textContent = 'could not save';
+  });
+});
+
+$('forgotBtn').addEventListener('click', function () {
+  $('forgotPanel').hidden = !$('forgotPanel').hidden;
+});
+$('forgotSend').addEventListener('click', function () {
+  $('forgotMsg').textContent = 'sending';
+  $('forgotSend').disabled = true;
+  post({ action: 'requestReset' }).then(function (data) {
+    $('forgotSend').disabled = false;
+    $('forgotMsg').textContent = (data && data.ok)
+      ? 'Sent. Open the link in the email within 30 minutes.'
+      : ((data && data.error) ? data.error : 'could not send the email');
+  }).catch(function () {
+    $('forgotSend').disabled = false;
+    $('forgotMsg').textContent = 'could not send the email';
+  });
+});
+
+var resetToken = (location.search.match(/[?&]reset=([A-Za-z0-9]+)/) || [])[1] || '';
+if (resetToken) {
+  $('resetPanel').hidden = false;
+  $('resetPanel').scrollIntoView({ block: 'center' });
+}
+$('rsSave').addEventListener('click', function () {
+  var next = $('rsNew').value, again = $('rsNew2').value;
+  if (next.length < 8) { $('rsMsg').textContent = 'at least 8 characters'; return; }
+  if (next !== again) { $('rsMsg').textContent = 'the two do not match'; return; }
+  $('rsMsg').textContent = 'saving';
+  $('rsSave').disabled = true;
+  post({ action: 'resetPassword', token: resetToken, next: next, confirm: again }).then(function (data) {
+    $('rsSave').disabled = false;
+    if (data && data.ok) {
+      $('rsMsg').textContent = 'saved, sign in with the new password';
+      $('resetPanel').hidden = true;
+      resetToken = '';
+      if (history.replaceState) history.replaceState({}, '', location.pathname);
+      $('pw').focus();
+      return;
+    }
+    $('rsMsg').textContent = (data && data.error) ? data.error : 'could not save';
+  }).catch(function () {
+    $('rsSave').disabled = false;
+    $('rsMsg').textContent = 'could not save';
+  });
+});
+
+$('go').addEventListener('click', login);
+$('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+try { var savedRate = localStorage.getItem('cwRate'); if (savedRate) { $('revRate').value = savedRate; $('sumRate').value = savedRate; } } catch (e) {}
+if (!$('sumRate').value) $('sumRate').value = $('revRate').value;
+$('revRate').addEventListener('input', function () { $('sumRate').value = this.value; paintRevenue(); paintSummary(); });
+$('sumRate').addEventListener('input', function () { $('revRate').value = this.value; paintRevenue(); paintSummary(); });
+
+$('revPanel').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-cur]');
+  if (!b) return;
+  revCur = b.getAttribute('data-cur');
+  paintRevenue();
+  paintSummary();
+});
+
+$('summary').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-cur]');
+  if (!b) return;
+  revCur = b.getAttribute('data-cur');
+  paintRevenue();
+  paintSummary();
+});
+
+$('refresh').addEventListener('click', function () { load(); });
+$('logout').addEventListener('click', lock);
+
+$('filters').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-f]');
+  if (!b) return;
+  filter = b.getAttribute('data-f');
+  paintFilters();
+  paintList();
+});
+
+$('list').addEventListener('click', function (e) {
+  if (!e.target.closest('.sbtn, .fb, input, button, a')) {
+    var card = e.target.closest('.card');
+    if (card) { openDetail(card.getAttribute('data-ref')); return; }
+  }
+  var b = e.target.closest('.sbtn');
+  if (!b) return;
+  var card = b.closest('.card');
+  var reference = card.getAttribute('data-ref');
+  var status = b.getAttribute('data-s');
+  var row = rows.filter(function (r) { return r.reference === reference; })[0];
+  if (!row) return;
+  var previous = row.status;
+  row.status = status;
+  card.querySelectorAll('.sbtn').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+  paintFilters();
+  update(reference, { status: status }, function (ok) {
+    if (ok) return;
+    row.status = previous;
+    paintList();
+    $('listErr').textContent = 'That status did not save. Try again.';
+    $('listErr').style.display = 'block';
+  });
+});
+
+$('list').addEventListener('change', function (e) {
+  var input = e.target.closest('.fb input');
+  if (!input) return;
+  var card = input.closest('.card');
+  var reference = card.getAttribute('data-ref');
+  var saved = input.parentNode.querySelector('.saved');
+  saved.textContent = 'saving';
+  update(reference, { feedback: input.value }, function (ok) {
+    saved.textContent = ok ? 'saved' : 'not saved';
+    if (ok) setTimeout(function () { if (saved.textContent === 'saved') saved.textContent = ''; }, 2500);
+  });
+});
+
+function openDetail(ref) {
+  var r = rows.filter(function (x) { return x.reference === ref; })[0];
+  if (!r) return;
+  var fields = [
+    ['Reference', r.reference], ['Received', r.when], ['Guest name', r.name],
+    ['Phone', r.phone], ['Email', r.email],
+    ['Check-in', fmtDate(r.checkin)], ['Check-out', fmtDate(r.checkout)],
+    ['Nights', r.nights], ['Adults', r.adults], ['Children', r.children],
+    ['Child ages', r.ages], ['Room type', r.roomType], ['Meal plan', r.mealPlan],
+    ['Promo code', r.promoCode], ['Total', money(r.total, r.currency)],
+    ['Source', r.source], ['Status', r.status], ['Guest note', r.note],
+    ['Team note', r.feedback]
+  ];
+  $('detailBody').innerHTML = fields.map(function (f) {
+    var value = (f[1] === undefined || f[1] === null || f[1] === '') ? '—' : f[1];
+    var phone = (f[0] === 'Phone' && f[1]) ? '<a href="tel:' + esc(String(f[1]).replace(/[^+0-9]/g, '')) + '">' + esc(f[1]) + '</a> · <a href="https://wa.me/' + esc(String(f[1]).replace(/[^0-9]/g, '')) + '" target="_blank" rel="noopener">WhatsApp</a>' : esc(value);
+    return '<div style="display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--hairline)"><span style="flex:0 0 118px;color:var(--ink2);font-size:13px">' + esc(f[0]) + '</span><span style="flex:1;word-break:break-word">' + phone + '</span></div>';
+  }).join('');
+  $('detail').hidden = false;
+}
+
+$('detailClose').addEventListener('click', function () { $('detail').hidden = true; });
+$('detail').addEventListener('click', function (e) { if (e.target === $('detail')) $('detail').hidden = true; });
+
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && pw) load(true);
+});
+
+post({ action: 'status' }).then(function (data) {
+  if (data && data.ok && data.setup) openSetup();
+  else {
+    try {
+      var kept = sessionStorage.getItem('cwreg');
+      if (kept) { pw = kept; showDash(); }
+    } catch (e) {}
+  }
+}).catch(function () {
+  try {
+    var kept2 = sessionStorage.getItem('cwreg');
+    if (kept2) { pw = kept2; showDash(); }
+  } catch (e) {}
+});
+</script>
+</body>
+</html>
