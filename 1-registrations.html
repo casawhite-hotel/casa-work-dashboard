@@ -190,9 +190,9 @@ function login() {
       pw = value;
       try { sessionStorage.setItem('cwreg', value); } catch (e) {}
       showDash();
-      if (data.setup) setTimeout(function () { openCp(true); }, 300);
       return;
     }
+    if (data && data.error === 'setup') { openCp(true); return; }
     $('loginErr').textContent = (data && data.error === 'locked') ? 'Too many tries. Try again in 15 minutes.' : 'Wrong password.';
     $('loginErr').style.display = 'block';
   }).catch(function () {
@@ -282,12 +282,17 @@ function update(reference, body, done) {
 
 function openCp(auto) {
   $('cpPanel').hidden = false;
-  $('cpTitle').textContent = auto ? 'This is the setup password. Choose your own now.' : 'Change your password';
+  $('cpTitle').textContent = auto ? 'Choose your password' : 'Change your password';
   $('cpCur').value = auto ? pw : '';
+  $('cpCur').parentNode.hidden = !!auto;
   $('cpNew').value = '';
   $('cpNew2').value = '';
   $('cpMsg').textContent = '';
   $('cpNew').focus();
+  $('cpBtn').hidden = !!auto;
+  $('loginView').querySelector('.login').hidden = !!auto;
+  $('loginView').querySelector('h1').textContent = auto ? 'Choose your password' : 'Guest registrations';
+  $('loginView').querySelector('.sub').textContent = auto ? 'This dashboard has no password yet. Pick one now; only you will know it.' : 'Every inquiry sent from the rooms page lands here.';
 }
 
 $('cpBtn').addEventListener('click', function () {
@@ -307,6 +312,11 @@ $('cpSave').addEventListener('click', function () {
       try { sessionStorage.setItem('cwreg', next); } catch (e) {}
       $('cpMsg').textContent = 'saved';
       $('cpPanel').hidden = true;
+      $('cpBtn').hidden = false;
+      $('loginView').querySelector('.login').hidden = false;
+      $('loginView').querySelector('h1').textContent = 'Guest registrations';
+      $('loginView').querySelector('.sub').textContent = 'Every inquiry sent from the rooms page lands here.';
+      showDash();
       return;
     }
     $('cpMsg').textContent = (data && data.error) ? data.error : 'could not save';
@@ -412,10 +422,20 @@ document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'visible' && pw) load(true);
 });
 
-try {
-  var kept = sessionStorage.getItem('cwreg');
-  if (kept) { pw = kept; showDash(); }
-} catch (e) {}
+post({ action: 'status' }).then(function (data) {
+  if (data && data.ok && data.setup) openCp(true);
+  else {
+    try {
+      var kept = sessionStorage.getItem('cwreg');
+      if (kept) { pw = kept; showDash(); }
+    } catch (e) {}
+  }
+}).catch(function () {
+  try {
+    var kept2 = sessionStorage.getItem('cwreg');
+    if (kept2) { pw = kept2; showDash(); }
+  } catch (e) {}
+});
 </script>
 </body>
 </html>
