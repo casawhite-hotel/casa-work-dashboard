@@ -186,3 +186,47 @@ footer{margin-top:36px;color:var(--ink2);font-size:13px;line-height:20px}
 .dwd{display:block;font-weight:400;color:#8a8486;font-size:10.5px}
 .pbar{height:10px;border-radius:999px;background:#eae9ea;margin:12px 0 10px;overflow:hidden}
 .pbar i{display:block;height:100%;background:#73a89a;border-radius:999px;width:0;transition:width .2s}
+
+/* ---- The cover: the hotel's front door, same family as Travel Maker ---- */
+.lp{min-height:100vh;min-height:100svh;color:#fff;background-color:#0d1e2f;
+  background-image:
+    radial-gradient(900px 520px at 10% 2%, #21415f 0%, rgba(33,65,95,0) 62%),
+    radial-gradient(760px 520px at 94% 98%, rgba(115,168,154,.22) 0%, rgba(115,168,154,0) 70%)}
+.lp-inner{max-width:1060px;margin:0 auto;padding:20px 18px 40px}
+@media(min-width:768px){.lp-inner{padding:28px 40px 56px}}
+.lp-top{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.lp-top .sidelang{color:rgba(255,255,255,.62);font-size:11.5px;gap:5px}
+.lp-top .langbtn{border-color:rgba(255,255,255,.3);color:#e8eef3;padding:5px 9px;font-size:11.5px}
+.lp-top .langbtn.on{background:#73a89a;border-color:#73a89a;color:#fff}
+.lp-out{background:transparent;border:1px solid rgba(255,255,255,.3);color:#e8eef3;border-radius:999px;padding:6px 13px;font:inherit;font-size:11.5px;cursor:pointer}
+.lp-out:hover{background:rgba(255,255,255,.13)}
+.lp-copy{text-align:center;padding:26px 0 0}
+@media(min-width:768px){.lp-copy{padding:44px 0 0}}
+.lp-logo{display:block;width:232px;max-width:64%;height:auto;margin:0 auto 20px;filter:drop-shadow(0 6px 20px rgba(0,0,0,.4))}
+@media(min-width:768px){.lp-logo{width:296px;margin-bottom:24px}}
+.lp-h{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.06;letter-spacing:-.02em;margin:0 0 14px;font-size:clamp(36px,7.4vw,46px)}
+@media(min-width:768px){.lp-h{font-size:clamp(44px,4.6vw,62px);margin-bottom:16px}}
+.lp-l1{display:block;color:#fff}
+.lp-l2{display:block;color:#9ed0c1}
+.lp-sub{color:#dfe8ef;font-size:15.5px;line-height:26px;margin:0 auto;max-width:36em}
+@media(min-width:768px){.lp-sub{font-size:18px;line-height:30px}}
+.stay{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff;border-radius:16px;padding:14px;margin:24px auto 0;max-width:760px;box-shadow:0 22px 46px rgba(3,10,18,.36);text-align:start}
+@media(min-width:768px){.stay{grid-template-columns:1fr 1fr .78fr auto;align-items:end;gap:12px;padding:16px;margin-top:30px}}
+.stay-f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.stay-f span{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:#8a8486;font-weight:600}
+.stay-f input,.stay-f select{font:inherit;font-size:15px;color:#251f21;background:#f9f7f6;border:1px solid #e3e0e1;border-radius:10px;padding:11px 12px;width:100%;min-width:0;min-height:46px}
+.stay-f input:focus,.stay-f select:focus{outline:2px solid #73a89a;outline-offset:1px;border-color:#73a89a}
+.stay-go{grid-column:1/-1;display:flex;align-items:center;justify-content:center;background:#73a89a;color:#fff;text-decoration:none;border-radius:10px;padding:13px 22px;font-size:14.5px;font-weight:600;min-height:46px}
+@media(min-width:768px){.stay-go{grid-column:auto}}
+.stay-go:hover{background:#5f9689;color:#fff}
+.stay-note{grid-column:1/-1;margin:2px 2px 0;font-size:12.5px;line-height:18px;color:#585254;min-height:18px}
+@media(max-width:767px){.stay-g{grid-column:1/-1}}
+.lp-cards{display:grid;grid-template-columns:1fr;gap:12px;margin:32px 0 0}
+@media(min-width:640px){.lp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:980px){.lp-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+.lp-card{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:14px;padding:18px 18px 16px;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .15s ease}
+.lp-card:hover{transform:translateY(-2px);box-shadow:0 18px 36px rgba(3,10,17,.42);color:inherit}
+.lp-cap{text-transform:uppercase;letter-spacing:.09em;font-size:11px;font-weight:700;color:#1e3a5f}
+.lp-desc{margin:0;font-size:13.5px;line-height:20px;color:#585254}
+.lp-stat{margin-top:auto;font-size:12px;font-weight:600;color:#5c9486}
+.lp-foot{margin:34px 0 0;text-align:center;font-size:12.5px;line-height:20px;color:rgba(255,255,255,.58)}

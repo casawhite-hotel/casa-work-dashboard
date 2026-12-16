@@ -402,18 +402,111 @@ const COURSE_MEDIA = {
 };
 const PAGES = [
   ['home','index.html',P('Home','الرئيسية')],
+  ['overview','overview.html',P('Overview','نظرة عامة')],
   ['tasks','tasks.html',P('Today tasks','مهام النهاردة')],
-  ['overview','index.html#overview',P('Overview','نظرة عامة')],
   ['market','market.html',P('Comp set','الكمب سيت')],
-  ['course','index.html#course',P('Course','الكورس')],
   ['target','target.html',P('Target','التارجت')],
   ['schedule','schedule.html',P('Schedule','السكادول')],
+  ['course','course.html',P('Course','الكورس')],
+  ['regs','registrations.html',P('Registrations','التسجيلات')],
+  ['rooms','rooms-2027.html',P('Rooms 2027','غرف ٢٠٢٧')],
   ['files','files.html',P('Files','الملفات')]
 ];
 
 function navHtml(active){
   return '<nav class="sidenav" aria-label="Sections">' + PAGES.map(([id, href, label]) =>
     `<a href="${href}"${id === active ? ' aria-current="page"' : ''}>${t(label)}</a>`).join('') + '</nav>';
+}
+/* The cover, the hotel's front door: navy, the logo, a headline with the
+   accent line, an arrival and departure pair like the hotel's own booking
+   bar, and one card for each section that is actually live. */
+function stayBar(){
+  return `<form class="stay" id="stay" novalidate>
+      <label class="stay-f"><span>${t(P('Arrival','الوصول'))}</span>
+        <input type="date" id="arr" name="arrival"></label>
+      <label class="stay-f"><span>${t(P('Departure','المغادرة'))}</span>
+        <input type="date" id="dep" name="departure"></label>
+      <label class="stay-f stay-g"><span>${t(P('Guests','الضيوف'))}</span>
+        <select id="gst" name="guests">${[1,2,3,4].map(n => `<option value="${n}"${n === 2 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <a class="stay-go" id="staygo" href="https://casawhite-hotel.github.io/#rooms" target="_blank" rel="noopener">${t(P('Check availability','شوف الإتاحة'))}</a>
+      <p class="stay-note" id="staynote" aria-live="polite"></p>
+    </form>`;
+}
+function wireStay(){
+  const f = document.getElementById('stay');
+  if (!f) return;
+  const arr = document.getElementById('arr'), dep = document.getElementById('dep');
+  const gst = document.getElementById('gst'), note = document.getElementById('staynote');
+  const iso = (d) => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  const today = iso(new Date());
+  arr.min = today; dep.min = today;
+  const update = () => {
+    if (arr.value) { dep.min = arr.value; }
+    if (arr.value && dep.value) {
+      const n = Math.round((new Date(dep.value + 'T00:00:00') - new Date(arr.value + 'T00:00:00')) / 86400000);
+      if (n > 0) {
+        note.textContent = n + ' ' + t(P('nights','ليالى')) + ' \u00b7 ' + gst.value + ' ' + t(P('guests','ضيوف'));
+      } else {
+        note.textContent = t(P('The departure date has to be after the arrival date.','تاريخ المغادرة لازم يكون بعد الوصول.'));
+      }
+      return;
+    }
+    note.textContent = '';
+  };
+  [arr, dep, gst].forEach((el) => el.addEventListener('change', update));
+  update();
+}
+function landingCards(){
+  const all = store.get();
+  const openTasks = DATA.tasks.filter(([k]) => !all[k]).length;
+  const cards = [
+    ['overview.html', P('Overview','نظرة عامة'),
+      P('Today, the three numbers that matter, and the week ahead','النهاردة، التلات أرقام المهمة، والأسبوع الجاى'),
+      P('Waiting on your extranet export','مستنية تصدير الإكسترانت')],
+    ['tasks.html', P('Today tasks','مهام النهاردة'),
+      P('Everything on the work list, with the file each one needs','كل اللى على لستة الشغل، مع ملف كل واحدة'),
+      openTasks + ' ' + t(P('open','مفتوحة'))],
+    ['market.html', P('Comp set','الكمب سيت'),
+      P('Fifteen hotels around us, public rates at 30, 60 and 90 days','خمستاشر فندق حوالينا، أسعار علنية على ٣٠ و٦٠ و٩٠ يوم'),
+      P('Median 157 / 144 / 162, ours 170 / 162 / 162','الميديان ١٥٧ / ١٤٤ / ١٦٢، إحنا ١٧٠ / ١٦٢ / ١٦٢')],
+    ['target.html', P('Target','التارجت'),
+      P('The weekly booking target and where we stand against it','تارجت الحجوزات الأسبوعى وإحنا فين منه'),
+      P('52 bookings a week, sample','٥٢ حجز فى الأسبوع، مثال')],
+    ['schedule.html', P('Schedule','السكادول'),
+      P('The week, the events and a suggested day','الأسبوع، المناسبات، ويوم مقترح'),
+      P('Next: GTM, 8-9 January','الجاى: GTM، ٨-٩ يناير')],
+    ['course.html', P('Course','الكورس'),
+      P('The E-Commerce Manager course: ten episodes, the deck and the two Arabic explainers','كورس مدير التجارة الإلكترونية: عشر حلقات، الديك، والشرحتين بالعربى'),
+      P('10 episodes, a 74-slide deck','١٠ حلقات، ديك ٧٤ سلايد')],
+    ['registrations.html', P('Registrations','التسجيلات'),
+      P('Every inquiry sent from the rooms page, with its status','كل استفسار جاي من صفحة الغرف، وحالته'),
+      P('Its own sign-in','بكلمة سر لوحدها')],
+    ['rooms-2027.html', P('Rooms 2027','غرف ٢٠٢٧'),
+      P('The 2027 rooms budget and the weekly run at the OTA target','ميزانية غرف ٢٠٢٧ والرن الأسبوعى على تارجت الأوتا'),
+      P('Casa White and Casa Cook','كازا وايت وكازا كوك')],
+    ['files.html', P('Files','الملفات'),
+      P('Your sheets in Drive, one link each','شيتاتك فى الدرايف، لينك لكل واحد'),
+      DATA.files.length + ' ' + t(P('files','ملفات'))]
+  ];
+  return cards.map(([href, title, desc, stat]) => `
+        <a class="lp-card" href="${href}">
+          <span class="lp-cap">${t(title)}</span>
+          <p class="lp-desc">${t(desc)}</p>
+          <span class="lp-stat">${typeof stat === 'string' ? stat : t(stat)}</span>
+        </a>`).join('');
+}
+function landingView(){
+  return `<div class="lp"><div class="lp-inner">
+      <div class="lp-top">${sideLang()}<button class="lp-out" id="signout" type="button">${t(P('Sign out','خروج'))}</button></div>
+      <div class="lp-copy">
+        <img class="lp-logo" src="logo-white.png" alt="${DATA.title}">
+        <h1 class="lp-h" dir="ltr"><span class="lp-l1">Casa White</span><span class="lp-l2">${t(P('Hotel work','شغل الفندق'))}</span></h1>
+        <p class="lp-sub">${t(DATA.intro)}</p>
+      </div>
+      ${stayBar()}
+      <div class="lp-cards">${landingCards()}</div>
+      <footer class="lp-foot">${t(DATA.closing)}</footer>
+    </div></div>`;
 }
 function langSwitch(){ return ''; }
 function sideLang(){
@@ -459,42 +552,6 @@ function header(){
 }
 
 const RENDER = {
-  home(){
-    const all = store.get();
-    const openTasks = DATA.tasks.filter(([k]) => !all[k]).length;
-    const cards = [
-      ['overview','index.html#overview',P('Overview','نظرة عامة'),
-        P('Today, the three numbers that matter, and the week ahead','النهاردة، التلات أرقام المهمة، والأسبوع الجاى'),
-        P('Waiting on your extranet export','مستنية تصدير الإكسترانت')],
-      ['market','market.html',P('Comp set','الكمب سيت'),
-        P('Fifteen hotels around us, public rates at 30, 60 and 90 days','خمستاشر فندق حوالينا، أسعار علنية على ٣٠ و٦٠ و٩٠ يوم'),
-        P('Median 157 / 144 / 162, ours 170 / 162 / 162','الميديان ١٥٧ / ١٤٤ / ١٦٢، إحنا ١٧٠ / ١٦٢ / ١٦٢')],
-      ['course','index.html#course',P('Course','الكورس'),
-        P('The E-Commerce Manager course: ten episodes, the deck and the two Arabic explainers','كورس مدير التجارة الإلكترونية: عشر حلقات، الديك، والشرحتين بالعربى'),
-        P('10 episodes, a 74-slide deck','١٠ حلقات، ديك ٧٤ سلايد')],
-      ['target','target.html',P('Target','التارجت'),
-        P('The weekly booking target and where we stand against it','تارجت الحجوزات الأسبوعى وإحنا فين منه'),
-        P('52 bookings a week, sample','٥٢ حجز فى الأسبوع، مثال')],
-      ['tasks','tasks.html',P('Today tasks','مهام النهاردة'),
-        P('Everything on the work list, with the file each one needs','كل اللى على لستة الشغل، مع ملف كل واحدة'),
-        openTasks + ' ' + t(P('open','مفتوحة'))],
-      ['schedule','schedule.html',P('Schedule','السكادول'),
-        P('The week, the events and a suggested day','الأسبوع، المناسبات، ويوم مقترح'),
-        P('Next: GTM, 8-9 January','الجاى: GTM، ٨-٩ يناير')],
-      ['files','files.html',P('Files','الملفات'),
-        P('Your sheets in Drive, one link each','شيتاتك فى الدرايف، لينك لكل واحد'),
-        DATA.files.length + ' ' + t(P('files','ملفات'))]
-    ];
-    return `<div class="pagehead"><h1>${DATA.title}</h1><p class="fact">${t(DATA.fact)}</p></div>
-      <p class="intro">${t(P('Everything about the hotel work sits in a tab. Open one and the whole topic is there.','كل حاجة عن شغل الفندق فى تاب. افتح واحد تلاقى الموضوع كله.'))}</p>
-      <div class="cards">${cards.map(([id, href, title, desc, stat]) => `
-        <a class="card topic" href="${href}">
-          <span class="caps">${t(title)}</span>
-          <p class="tdesc">${t(desc)}</p>
-          <span class="tstat">${typeof stat === 'string' ? stat : t(stat)}</span>
-        </a>`).join('')}</div>
-      <footer>${t(DATA.closing)}</footer>`;
-  },
   overview(){
     const all = store.get();
     const openTasks = DATA.tasks.filter(([k]) => !all[k]).length;
@@ -903,7 +960,7 @@ function wire(){
 function render(){
   let p = document.body.dataset.page || 'home';
   const hashPage = (location.hash || '').replace('#','');
-  if (p === 'home' && hashPage && RENDER[hashPage]) p = hashPage;
+  if (p === 'landing' && hashPage && RENDER[hashPage]) p = hashPage;
   const rtl = lang === 'ar';
   document.documentElement.lang = lang;
   document.documentElement.dir = rtl ? 'rtl' : 'ltr';
@@ -914,10 +971,18 @@ function render(){
     return;
   }
   if ((p === 'market' || p === 'target') && RATES_API && !sheet.loaded) sheetLoad();
+  if (p === 'landing') {
+    app.innerHTML = landingView();
+    wire();
+    wireStay();
+    const lpOut = document.getElementById('signout');
+    if (lpOut) lpOut.addEventListener('click', () => { try { localStorage.removeItem('cw-auth'); } catch(e){} render(); });
+    return;
+  }
   const out = '<button class="btn" id="signout" type="button">' + t(P('Sign out', 'خروج')) + '</button>';
   app.innerHTML = '<div class="app"><aside class="side"><div class="brand">Casa White <i>//</i> Casa Cook</div>'
     + navHtml(p) + '<div class="sidefoot">' + sideLang() + out + '</div></aside>'
-    + '<main class="main"><div class="inner">' + (RENDER[p] ? RENDER[p]() : RENDER.home()) + '</div></main></div>';
+    + '<main class="main"><div class="inner">' + (RENDER[p] ? RENDER[p]() : RENDER.overview()) + '</div></main></div>';
   wire();
   const so = document.getElementById('signout');
   if (so) so.addEventListener('click', () => { try { localStorage.removeItem('cw-auth'); } catch(e){} render(); });
