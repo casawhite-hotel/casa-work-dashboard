@@ -67,41 +67,91 @@ a:hover{color:var(--teal)}
 footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--hairline);font-size:13px;color:var(--ink2);line-height:20px}
 [hidden]{display:none!important}
 
-/* room photo backdrop */
-html{background:#0d1e2f}
-body{background:transparent;color:#fff}
-body::before{content:"";position:fixed;inset:0;z-index:-2;background:#0d1e2f url("room-bg.jpg") center 42%/cover no-repeat}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,24,38,.86) 0%,rgba(10,24,38,.80) 45%,rgba(10,24,38,.90) 100%);pointer-events:none}
-.brand{color:rgba(255,255,255,.70)}
-.brand b{color:#fff}
-h1{color:#fff}
-.sub{color:rgba(255,255,255,.78)}
-#loginView{background:#fff;color:var(--ink);border-radius:16px;padding:20px 20px 22px;box-shadow:0 26px 54px rgba(3,10,17,.45);max-width:440px}
-#loginView h1{color:var(--ink)}
-#loginView .sub{color:var(--ink2)}
-#dashView .card{background:#fff;color:var(--ink);border-top:none;border-radius:14px;padding:16px 18px;margin:0 0 12px;box-shadow:0 16px 32px rgba(3,10,17,.32)}
-#dashView .card:first-of-type{border-top:none}
-.toolbar{border-bottom-color:rgba(255,255,255,.18)}
-.btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.30);color:#fff}
-.btn:hover{background:rgba(255,255,255,.22)}
-.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
-.btn.ghost{background:transparent;border-color:transparent;color:rgba(255,255,255,.82)}
-.pill{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26);color:#fff}
-.pill[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-.meta{color:rgba(255,255,255,.76)}
-#summary,#cpPanel{background:#fff;color:var(--ink)}
-#summary b,#summary span{color:var(--ink2)}
-.empty{background:rgba(255,255,255,.94);color:var(--ink2)}
-footer{border-top-color:rgba(255,255,255,.18);color:rgba(255,255,255,.62)}
-@media (max-width:560px){
-  body::before{background-position:center 38%}
-  body::after{background:linear-gradient(180deg,rgba(10,24,38,.88) 0%,rgba(10,24,38,.82) 45%,rgba(10,24,38,.92) 100%)}
-}
+/* ---- Travel Maker family ---- */
+:root{--ink:#1b3540;--ink2:rgba(27,53,64,.66);--hairline:rgba(77,53,51,.12);--sand:#f6f2ef;--navy:#1b3540;--orange:#f17724;--page:#fdfcfb}
+html{background:var(--page)}
+body{background:var(--page);color:var(--ink);font-size:14.5px;line-height:1.6}
+body::before,body::after{display:none!important}
+.wrap{max-width:900px;padding:22px 20px 56px}
+@media(min-width:768px){.wrap{padding:30px 36px 72px}}
+.brand{display:none}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:26px;line-height:1.2;color:var(--ink);margin:0 0 6px}
+@media(min-width:768px){h1{font-size:30px}}
+.sub{color:var(--ink2);font-size:13.5px;margin:0 0 18px}
+/* cover */
+.cover{border-radius:20px;padding:30px 26px 28px;margin:0 0 26px;color:#fff;
+  background:linear-gradient(180deg,rgba(13,30,47,.66) 0%,rgba(13,30,47,.80) 55%,rgba(13,30,47,.88) 100%),url("room-bg.jpg") center 40%/cover no-repeat;
+  box-shadow:0 20px 44px rgba(27,53,64,.20)}
+@media(max-width:560px){.cover{border-radius:16px;padding:24px 18px 22px;background-position:center 34%}}
+.cover-logo{display:block;width:176px;max-width:62%;height:auto;margin:0 0 22px}
+@media(min-width:768px){.cover-logo{width:200px}}
+.cover-h{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:-.01em;color:#fff;margin:0 0 10px}
+.cover-line{font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--orange);font-weight:600;margin:0 0 12px}
+.cover-sub{font-size:14.5px;line-height:1.6;color:rgba(255,255,255,.84);margin:0;max-width:46em}
+/* login */
+#loginView{background:#fff;border:1px solid var(--hairline);border-radius:16px;padding:20px 20px 22px;max-width:400px;box-shadow:none}
+#loginView h1,#loginView .sub{display:none}
+#dashView h1{display:none}
+.login{max-width:none;margin:0}
+label{font-size:12.5px;color:var(--ink2);margin:0 0 6px}
+input[type=password],input[type=text]{font-size:15px;color:var(--ink);border:1px solid var(--hairline);border-radius:10px;background:#fff;padding:12px 14px;min-height:44px}
+input:focus{outline:2px solid var(--orange);outline-offset:1px;border-color:var(--orange)}
+input[readonly]{background:var(--sand)}
+.btn{border:1px solid var(--hairline);background:#fff;color:var(--ink);border-radius:8px;padding:0 16px;min-height:40px;font-size:14px}
+.btn:hover{background:var(--sand)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:500}
+.btn.primary:hover{background:#132a36}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink2)}
+/* toolbar + tabs */
+.toolbar{border-bottom:1px solid var(--hairline);padding:0 0 0;margin:0 0 4px;gap:12px}
+.filters{gap:20px}
+@media(max-width:560px){.filters{gap:14px}}
+.pill{border:0;background:transparent;color:var(--ink2);border-radius:0;padding:11px 0;font-size:14px;box-shadow:inset 0 -1px 0 transparent}
+.pill[aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 -1px 0 var(--ink)}
+.meta{color:var(--ink2);font-size:12.5px;margin:12px 0 14px}
+/* summary tiles */
+#summary{background:#fff;border:1px solid var(--hairline);border-radius:16px;padding:16px;margin:14px 0 0}
+#dashView #sumBody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#dashView #sumBody>div{border:1px solid var(--hairline);border-radius:14px;padding:14px;border-left:1px solid var(--hairline)}
+#dashView #sumBody>div:first-child{border-left:1px solid var(--hairline);padding-left:14px}
+#dashView #sumBody>div>div:first-child{font-family:Georgia,"Times New Roman",serif;font-size:15px;font-weight:400}
+@media(max-width:560px){#dashView #sumBody{grid-template-columns:1fr}#dashView #sumBody>div:nth-child(3){grid-column:auto;border-top:1px solid var(--hairline);padding-top:14px;padding-left:14px}}
+#summary .pill{padding:6px 12px;border:1px solid var(--hairline);border-radius:999px;box-shadow:none;font-size:12.5px;color:var(--ink2)}
+#summary .pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:none}
+/* rows */
+#dashView .card{background:#fff;border:1px solid var(--hairline);border-radius:16px;padding:18px 20px;margin:0 0 12px;box-shadow:none}
+#dashView .card:hover{border-color:rgba(77,53,51,.22)}
+.nm{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:18px}
+.when{color:var(--ink2);font-size:12.5px}
+.line{color:var(--ink);font-size:14px;margin:8px 0 0}
+.k{color:var(--ink2)}
+.badge{background:var(--sand);color:var(--ink2);font-size:11px;line-height:20px;padding:0 10px;border-radius:999px}
+.badge[data-s=Confirmed]{background:var(--navy);color:#fff}
+.badge[data-s=Cancelled]{background:#b4552d;color:#fff}
+.badge[data-s=Tentative]{background:#dbe4ec;color:var(--navy)}
+.note{background:var(--sand);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.55}
+.status{margin:14px 0 0;gap:8px}
+.sbtn{border:1px solid var(--hairline);background:#fff;color:var(--ink2);border-radius:8px;min-height:34px;padding:0 13px;font-size:13px}
+.sbtn[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.sbtn[data-s=Cancelled][aria-pressed=true]{background:#b4552d;border-color:#b4552d}
+.ticks{gap:8px}
+.tick{border:1px solid var(--hairline);background:#fff;color:var(--ink2);border-radius:8px;min-height:34px;padding:0 13px;font-size:13px}
+.tick[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tick[aria-pressed=true] .box{background:#fff;border-color:#fff;color:var(--navy)}
+.fb input{border:1px solid var(--hairline);border-radius:10px;min-height:40px}
+.saved{color:#2f7d6a}
+.empty{background:var(--sand);border-radius:12px;color:var(--ink2)}
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--hairline);font-size:12.5px;line-height:1.6;color:var(--ink2)}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+a:hover{color:var(--orange)}
+#loginView > img{display:none}
+#loginView{padding-top:22px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <p class="brand"><b>Casa White</b></p>
+<header class="cover"><img class="cover-logo" src="https://casawhite-hotel.github.io/casa-work-dashboard/logo-white.png" alt="Casa White Hotel"><h1 class="cover-h">Casa White requests</h1><p class="cover-line">Arrivals · Departures · Guest requests</p><p class="cover-sub">Every inquiry sent from the rooms page lands here, with the guest, the stay, the price and its status.</p></header>
 
   <div id="loginView">
     <img src="https://casawhite-hotel.github.io/logo.png" alt="Casa White Hotel" style="display:block;height:56px;width:auto;margin:2px 0 18px">
