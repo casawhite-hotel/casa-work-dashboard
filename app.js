@@ -339,7 +339,7 @@ async function sheetSave(hotel, vals){
   }
 }
 
-const GATE = { user: 'mina', hash: '929a130a0ce845e474a39dac23de7ac717567ee8a246771f7997ba59f9328aa6' };
+const GATE = { user: 'mina', hash: 'd3241c06e56a777ad7c2a1401bc1ba3ca3324aa655631ce6c699d3a4f16a3ad2' };
 function authed(){ try { return localStorage.getItem('cw-auth') === 'ok'; } catch(e){ return false; } }
 async function sha256(s){
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
