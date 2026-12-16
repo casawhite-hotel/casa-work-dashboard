@@ -66,6 +66,37 @@ a:hover{color:var(--teal)}
 .error{background:#fdf0ef;border:1px solid #e9c9c5;color:#8a2f24;border-radius:8px;padding:12px 14px;font-size:14px;margin:14px 0 0;display:none}
 footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--hairline);font-size:13px;color:var(--ink2);line-height:20px}
 [hidden]{display:none!important}
+
+/* room photo backdrop */
+html{background:#0d1e2f}
+body{background:transparent;color:#fff}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:#0d1e2f url("room-bg.jpg") center 42%/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,24,38,.86) 0%,rgba(10,24,38,.80) 45%,rgba(10,24,38,.90) 100%);pointer-events:none}
+.brand{color:rgba(255,255,255,.70)}
+.brand b{color:#fff}
+h1{color:#fff}
+.sub{color:rgba(255,255,255,.78)}
+#loginView{background:#fff;color:var(--ink);border-radius:16px;padding:20px 20px 22px;box-shadow:0 26px 54px rgba(3,10,17,.45);max-width:440px}
+#loginView h1{color:var(--ink)}
+#loginView .sub{color:var(--ink2)}
+#dashView .card{background:#fff;color:var(--ink);border-top:none;border-radius:14px;padding:16px 18px;margin:0 0 12px;box-shadow:0 16px 32px rgba(3,10,17,.32)}
+#dashView .card:first-of-type{border-top:none}
+.toolbar{border-bottom-color:rgba(255,255,255,.18)}
+.btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.30);color:#fff}
+.btn:hover{background:rgba(255,255,255,.22)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent;color:rgba(255,255,255,.82)}
+.pill{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.26);color:#fff}
+.pill[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.meta{color:rgba(255,255,255,.76)}
+#summary,#cpPanel{background:#fff;color:var(--ink)}
+#summary b,#summary span{color:var(--ink2)}
+.empty{background:rgba(255,255,255,.94);color:var(--ink2)}
+footer{border-top-color:rgba(255,255,255,.18);color:rgba(255,255,255,.62)}
+@media (max-width:560px){
+  body::before{background-position:center 38%}
+  body::after{background:linear-gradient(180deg,rgba(10,24,38,.88) 0%,rgba(10,24,38,.82) 45%,rgba(10,24,38,.92) 100%)}
+}
 </style>
 </head>
 <body>
